@@ -4,6 +4,7 @@
   "references": [
     "NormalMapDraw.Core",
     "NormalMapDraw.Pmx.Parsing",
+    "NormalMapDraw.Pmx.Pose",
     "NormalMapDraw.Pmx.Textures"
   ],
   "includePlatforms": [
