@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using UnityEngine;
 
 namespace NormalMapDraw.Platform.Android.Storage
@@ -9,6 +10,29 @@ namespace NormalMapDraw.Platform.Android.Storage
     /// </summary>
     internal static class SafPlatform
     {
+        private static int s_mainThreadId;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void CaptureMainThread() => s_mainThreadId = Thread.CurrentThread.ManagedThreadId;
+
+        public static bool AttachWorkerJniThread()
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            if (Thread.CurrentThread.ManagedThreadId == s_mainThreadId) return false;
+            if (AndroidJNI.AttachCurrentThread() != 0)
+                throw new SafBridgeException(SafErrorCode.Lifecycle, "Could not attach worker thread to the Android VM.");
+            return true;
+#else
+            return false;
+#endif
+        }
+
+        public static void DetachWorkerJniThread(bool attached)
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            if (attached) AndroidJNI.DetachCurrentThread();
+#endif
+        }
         public static bool IsAndroidRuntime
         {
             get

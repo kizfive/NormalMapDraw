@@ -1,0 +1,92 @@
+#pragma kernel PaintHeight
+#pragma kernel BlurHeight
+
+struct StrokeSample
+{
+    float4 positionRadius;
+    float4 normalStrength;
+    float4 parameters;
+};
+
+StructuredBuffer<StrokeSample> _StrokeSamples;
+RWTexture2D<float> _TargetHeight;
+Texture2D<float> _HeightRead;
+Texture2D<float4> _UvLocalPosition;
+Texture2D<float4> _UvLocalNormal;
+Texture2D<float> _BrushTip;
+SamplerState sampler_BrushTip;
+int _StrokeCount;
+int2 _TextureSize;
+int2 _RegionOffset;
+int2 _RegionSize;
+
+bool ResolvePixel(uint3 id, out int2 pixel)
+{
+    pixel = int2(id.xy) + _RegionOffset;
+    return all(id.xy < (uint2)_RegionSize) && all(pixel < _TextureSize);
+}
+
+float StrokeMask(StrokeSample stroke, float3 surfacePosition, float3 surfaceNormal)
+{
+    float3 strokeNormal = normalize(stroke.normalStrength.xyz);
+    if (dot(normalize(surfaceNormal), strokeNormal) < 0.25) return 0.0;
+    float3 tangent = normalize(abs(strokeNormal.y) < 0.99 ? cross(float3(0,1,0), strokeNormal) : cross(float3(1,0,0), strokeNormal));
+    float3 bitangent = cross(strokeNormal, tangent);
+    float3 delta = surfacePosition - stroke.positionRadius.xyz;
+    float2 projected = float2(dot(delta, tangent), dot(delta, bitangent)) / max(stroke.positionRadius.w, 1e-6);
+    float cosine = cos(stroke.parameters.x); float sine = sin(stroke.parameters.x);
+    projected = float2(projected.x * cosine - projected.y * sine, projected.x * sine + projected.y * cosine);
+    float distanceToCenter = length(projected);
+    if (distanceToCenter >= 1.0) return 0.0;
+    float hardness = saturate(stroke.parameters.y);
+    float radial = hardness >= 0.999 ? 1.0 : 1.0 - smoothstep(hardness, 1.0, distanceToCenter);
+    float tip = _BrushTip.SampleLevel(sampler_BrushTip, projected * 0.5 + 0.5, 0);
+    return radial * tip;
+}
+
+[numthreads(8,8,1)]
+void PaintHeight(uint3 id : SV_DispatchThreadID)
+{
+    int2 pixel; if (!ResolvePixel(id, pixel)) return;
+    float4 surface = _UvLocalPosition.Load(int3(pixel, 0));
+    if (surface.w <= 0.0) return;
+    float3 normal = _UvLocalNormal.Load(int3(pixel, 0)).xyz;
+    float value = _TargetHeight[pixel];
+    for (int index = 0; index < _StrokeCount; index++)
+    {
+        StrokeSample stroke = _StrokeSamples[index];
+        float mask = StrokeMask(stroke, surface.xyz, normal);
+        int tool = (int)round(stroke.parameters.z);
+        if (tool == 3) value = lerp(value, 0.0, saturate(mask * stroke.normalStrength.w));
+        else if (tool == 1) value -= mask * stroke.normalStrength.w;
+        else value += mask * stroke.normalStrength.w;
+    }
+    _TargetHeight[pixel] = value;
+}
+
+[numthreads(8,8,1)]
+void BlurHeight(uint3 id : SV_DispatchThreadID)
+{
+    int2 pixel; if (!ResolvePixel(id, pixel)) return;
+    float4 surface = _UvLocalPosition.Load(int3(pixel, 0));
+    if (surface.w <= 0.0) return;
+    float3 normal = _UvLocalNormal.Load(int3(pixel, 0)).xyz;
+    float original = _HeightRead.Load(int3(pixel, 0));
+    float average = 0.0;
+    [unroll] for (int y = -1; y <= 1; y++)
+    [unroll] for (int x = -1; x <= 1; x++)
+        average += _HeightRead.Load(int3(clamp(pixel + int2(x,y), int2(0,0), _TextureSize - 1), 0));
+    average /= 9.0;
+    float value = original;
+    for (int index = 0; index < _StrokeCount; index++)
+    {
+        StrokeSample stroke = _StrokeSamples[index];
+        float mask = StrokeMask(stroke, surface.xyz, normal);
+        int tool = (int)round(stroke.parameters.z);
+        if (tool == 2) value = lerp(value, average, saturate(mask * stroke.normalStrength.w));
+        else if (tool == 3) value = lerp(value, 0.0, saturate(mask * stroke.normalStrength.w));
+        else if (tool == 1) value -= mask * stroke.normalStrength.w;
+        else value += mask * stroke.normalStrength.w;
+    }
+    _TargetHeight[pixel] = value;
+}

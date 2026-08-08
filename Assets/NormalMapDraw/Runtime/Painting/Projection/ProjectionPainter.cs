@@ -47,6 +47,9 @@ namespace NormalMapDraw.Painting.Projection
         private ProjectionStrokeDescriptor _strokeDescriptor;
         private bool _eraserOverride;
         private bool _invertOverride;
+        private bool _hasSpacingAnchor;
+        private BrushSample _spacingAnchor;
+        private bool _stampAccepted;
         private int _strokeGeneration;
         private ProjectionPainterState _state = ProjectionPainterState.Idle;
         private bool _disposed;
@@ -135,6 +138,8 @@ namespace NormalMapDraw.Painting.Projection
             _pending.Clear();
             _eraserOverride = false;
             _invertOverride = false;
+            _hasSpacingAnchor = false;
+            _stampAccepted = false;
             _strokeGeneration++;
             _state = ProjectionPainterState.Recording;
             try
@@ -167,19 +172,31 @@ namespace NormalMapDraw.Painting.Projection
                 for (int i = 0; i < samples.Length; i++)
                 {
                     BrushSample source = samples[i];
-                    ProjectionPressureMapping mapping = MapPressure(
-                        source.Pressure,
-                        gamma,
-                        _strokeDescriptor.Settings.pressureAffectsSize,
-                        _strokeDescriptor.Settings.pressureAffectsStrength);
-                    _pending.Add(new ProjectionBrushSample(
-                        source.ScreenPosition,
-                        source.Pressure,
-                        source.TimeSeconds,
-                        mapping.SizeScale,
-                        mapping.StrengthScale,
-                        _eraserOverride,
-                        _invertOverride));
+                    if (!_hasSpacingAnchor)
+                    {
+                        AddProcessed(source, gamma);
+                        _spacingAnchor = source;
+                        _hasSpacingAnchor = true;
+                        continue;
+                    }
+
+                    float spacingPixels = Mathf.Max(1f,
+                        _strokeDescriptor.Settings.sizePixels * Mathf.Max(0.01f, _strokeDescriptor.Settings.spacing));
+                    Vector2 delta = source.ScreenPosition - _spacingAnchor.ScreenPosition;
+                    float distance = delta.magnitude;
+                    while (distance >= spacingPixels)
+                    {
+                        float amount = spacingPixels / distance;
+                        var interpolated = new BrushSample(
+                            Vector2.Lerp(_spacingAnchor.ScreenPosition, source.ScreenPosition, amount),
+                            Mathf.Lerp(_spacingAnchor.Pressure, source.Pressure, amount),
+                            _spacingAnchor.TimeSeconds
+                                + (source.TimeSeconds - _spacingAnchor.TimeSeconds) * amount);
+                        AddProcessed(interpolated, gamma);
+                        _spacingAnchor = interpolated;
+                        delta = source.ScreenPosition - _spacingAnchor.ScreenPosition;
+                        distance = delta.magnitude;
+                    }
                 }
 
                 UploadOverflowBatches();
@@ -366,6 +383,28 @@ namespace NormalMapDraw.Painting.Projection
                     chunk,
                     _strokeDescriptor.Settings.mirrorLocalX));
             }
+        }
+
+        private void AddProcessed(in BrushSample source, float gamma)
+        {
+            if (_strokeDescriptor.Settings.tool == BrushTool.Stamp)
+            {
+                if (_stampAccepted) return;
+                _stampAccepted = true;
+            }
+            ProjectionPressureMapping mapping = MapPressure(
+                source.Pressure,
+                gamma,
+                _strokeDescriptor.Settings.pressureAffectsSize,
+                _strokeDescriptor.Settings.pressureAffectsStrength);
+            _pending.Add(new ProjectionBrushSample(
+                source.ScreenPosition,
+                source.Pressure,
+                source.TimeSeconds,
+                mapping.SizeScale,
+                mapping.StrengthScale,
+                _eraserOverride,
+                _invertOverride));
         }
 
         private void EnsureStrokeGatesStillHold()

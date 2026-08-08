@@ -155,11 +155,10 @@ namespace NormalMapDraw.Platform.Android.Storage
     {
         public static T Run<T>(string operation, Func<T> action)
         {
+            bool attached = false;
             try
             {
-#if UNITY_ANDROID && !UNITY_EDITOR
-                AndroidJNI.AttachCurrentThread();
-#endif
+                attached = SafPlatform.AttachWorkerJniThread();
                 return action();
             }
             catch (OperationCanceledException)
@@ -177,6 +176,10 @@ namespace NormalMapDraw.Platform.Android.Storage
             catch (Exception ex)
             {
                 throw SafJavaErrors.Classify(operation, ex);
+            }
+            finally
+            {
+                SafPlatform.DetachWorkerJniThread(attached);
             }
         }
 

@@ -206,6 +206,13 @@
                             <ui:Button name="nmd-brush-preset-texture" class="nmd-brush-preset" text="纹理\nTexture" />
                             <ui:Button name="nmd-brush-preset-stamp" class="nmd-brush-preset" text="盖章\nStamp" />
                         </ui:VisualElement>
+                        <ui:VisualElement name="nmd-brush-tool-row" class="nmd-preview-mode-row">
+                            <ui:Button name="nmd-tool-raise" class="nmd-preview-mode nmd-preview-mode--selected" text="凸起 / Raise" />
+                            <ui:Button name="nmd-tool-lower" class="nmd-preview-mode" text="凹陷 / Lower" />
+                            <ui:Button name="nmd-tool-blur" class="nmd-preview-mode" text="模糊 / Blur" />
+                            <ui:Button name="nmd-tool-erase" class="nmd-preview-mode" text="擦除 / Erase" />
+                            <ui:Button name="nmd-tool-stamp" class="nmd-preview-mode" text="盖章 / Stamp" />
+                        </ui:VisualElement>
                         <ui:VisualElement name="nmd-brush-parameters" class="nmd-parameter-grid">
                             <ui:VisualElement name="nmd-brush-size-control" class="nmd-control-row">
                                 <ui:Label name="nmd-brush-size-label" class="nmd-control-label" text="大小 / Size" />

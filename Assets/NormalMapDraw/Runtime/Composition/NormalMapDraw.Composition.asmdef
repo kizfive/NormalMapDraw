@@ -4,10 +4,12 @@
   "references": [
     "NormalMapDraw.App",
     "NormalMapDraw.Core",
+    "NormalMapDraw.Export",
     "NormalMapDraw.Painting",
     "NormalMapDraw.Platform.Android",
     "NormalMapDraw.Pmx.Parsing",
     "NormalMapDraw.Projects",
+    "NormalMapDraw.Rendering",
     "NormalMapDraw.UI"
   ],
   "includePlatforms": [],

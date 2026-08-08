@@ -20,6 +20,10 @@ namespace NormalMapDraw.Editor.Build
         private const string PipelinePath = "Assets/NormalMapDraw/Generated/NormalMapDrawURP.asset";
         private const string PanelSettingsPath = "Assets/NormalMapDraw/Generated/NormalMapDrawPanelSettings.asset";
         private const string ShellUxmlPath = "Assets/NormalMapDraw/UI/NormalMapDrawShell.uxml";
+        private const string HeightCompositorPath = "Assets/NormalMapDraw/Shaders/Painting/HeightCompositor.compute";
+        private const string ProjectedHeightPath = "Assets/NormalMapDraw/Shaders/Painting/Projection/ProjectedHeight.compute";
+        private const string PmxPreviewPath = "Assets/NormalMapDraw/Shaders/Rendering/PmxPreview.shader";
+        private const string UvSurfaceBakePath = "Assets/NormalMapDraw/Shaders/Painting/Projection/UvSurfaceBake.shader";
         private const string OutputPath = "Builds/Android/NormalMapDraw.apk";
 
         [MenuItem("NormalMapDraw/Build Android APK")]
@@ -65,6 +69,7 @@ namespace NormalMapDraw.Editor.Build
             PlayerSettings.allowedAutorotateToLandscapeLeft = true;
             PlayerSettings.allowedAutorotateToLandscapeRight = true;
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
+            SetActiveInputHandling();
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel29;
             PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevelAuto;
@@ -74,6 +79,44 @@ namespace NormalMapDraw.Editor.Build
             PlayerSettings.SetGraphicsAPIs(
                 BuildTarget.Android,
                 new[] { GraphicsDeviceType.Vulkan, GraphicsDeviceType.OpenGLES3 });
+            ConfigureSigning();
+        }
+
+        private static void ConfigureSigning()
+        {
+            string keystore = Environment.GetEnvironmentVariable("NMD_KEYSTORE_PATH");
+            string keystorePassword = Environment.GetEnvironmentVariable("NMD_KEYSTORE_PASSWORD");
+            string alias = Environment.GetEnvironmentVariable("NMD_KEY_ALIAS");
+            string aliasPassword = Environment.GetEnvironmentVariable("NMD_KEY_ALIAS_PASSWORD");
+            bool releaseTag = (Environment.GetEnvironmentVariable("GITHUB_REF") ?? string.Empty)
+                .StartsWith("refs/tags/v", StringComparison.Ordinal);
+            bool complete = !string.IsNullOrWhiteSpace(keystore)
+                && File.Exists(keystore)
+                && !string.IsNullOrWhiteSpace(keystorePassword)
+                && !string.IsNullOrWhiteSpace(alias)
+                && !string.IsNullOrWhiteSpace(aliasPassword);
+            if (releaseTag && !complete)
+            {
+                throw new InvalidOperationException("Tagged Android releases require all NMD_KEYSTORE_* signing variables.");
+            }
+            PlayerSettings.Android.useCustomKeystore = complete;
+            if (!complete) return;
+            PlayerSettings.Android.keystoreName = Path.GetFullPath(keystore);
+            PlayerSettings.Android.keystorePass = keystorePassword;
+            PlayerSettings.Android.keyaliasName = alias;
+            PlayerSettings.Android.keyaliasPass = aliasPassword;
+        }
+
+        private static void SetActiveInputHandling()
+        {
+            UnityEngine.Object[] assets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset");
+            if (assets == null || assets.Length == 0)
+                throw new InvalidOperationException("Could not load ProjectSettings.asset to enable the Input System.");
+            var serialized = new SerializedObject(assets[0]);
+            SerializedProperty property = serialized.FindProperty("activeInputHandler")
+                ?? throw new InvalidOperationException("ProjectSettings.asset has no activeInputHandler property.");
+            property.intValue = 1; // Input System Package (New)
+            serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static void EnsureGeneratedAssets()
@@ -119,8 +162,18 @@ namespace NormalMapDraw.Editor.Build
                 ?? throw new FileNotFoundException($"UI shell not found at {ShellUxmlPath}.");
             if (root.GetComponent<NormalMapDrawShellController>() == null) root.AddComponent<NormalMapDrawShellController>();
             if (root.GetComponent<ShellProjectPresenter>() == null) root.AddComponent<ShellProjectPresenter>();
-            if (root.GetComponent<NormalMapDrawApplicationController>() == null)
-                root.AddComponent<NormalMapDrawApplicationController>();
+            var application = root.GetComponent<NormalMapDrawApplicationController>()
+                ?? root.AddComponent<NormalMapDrawApplicationController>();
+            application.ConfigureShaders(
+                AssetDatabase.LoadAssetAtPath<ComputeShader>(HeightCompositorPath)
+                    ?? throw new FileNotFoundException($"Shader not found: {HeightCompositorPath}"),
+                AssetDatabase.LoadAssetAtPath<ComputeShader>(ProjectedHeightPath)
+                    ?? throw new FileNotFoundException($"Shader not found: {ProjectedHeightPath}"),
+                AssetDatabase.LoadAssetAtPath<Shader>(PmxPreviewPath)
+                    ?? throw new FileNotFoundException($"Shader not found: {PmxPreviewPath}"),
+                AssetDatabase.LoadAssetAtPath<Shader>(UvSurfaceBakePath)
+                    ?? throw new FileNotFoundException($"Shader not found: {UvSurfaceBakePath}"));
+            EditorUtility.SetDirty(application);
             EditorSceneManager.SaveScene(scene, ScenePath);
 
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };

@@ -118,7 +118,7 @@
     min-height: 0;
     flex-grow: 1;
     flex-direction: column;
-    background-color: #0C1013;
+    background-color: rgba(12, 16, 19, 0);
 }
 
 .nmd-panel-header,
@@ -391,7 +391,7 @@
     flex-grow: 1;
     position: relative;
     overflow: hidden;
-    background-color: #0B0F12;
+    background-color: rgba(11, 15, 18, 0.08);
     border-left-color: #2A343B;
     border-right-color: #2A343B;
     border-top-color: #2A343B;
@@ -413,7 +413,7 @@
     top: 0;
     bottom: 0;
     opacity: 0.55;
-    background-color: #10171B;
+    background-color: rgba(16, 23, 27, 0.08);
     border-left-color: #182329;
     border-right-color: #182329;
     border-top-color: #182329;

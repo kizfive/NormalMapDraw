@@ -49,6 +49,7 @@ namespace NormalMapDraw.Painting
         public int ActiveMaterialIndex { get; private set; }
         public WorkspaceLoadState State { get; private set; }
         public event Action<WorkspaceLoadState> StateChanged;
+        public event Action<int> ActiveMaterialChanged;
 
         public MaterialWorkspaceRecord GetRecord(int materialIndex)
         {
@@ -147,6 +148,7 @@ namespace NormalMapDraw.Painting
                 destination.lastActivatedUtcTicks = DateTime.UtcNow.Ticks;
                 _project.modifiedUtcTicks = destination.lastActivatedUtcTicks;
                 SetState(WorkspaceLoadState.Ready);
+                ActiveMaterialChanged?.Invoke(materialIndex);
             }
             finally
             {

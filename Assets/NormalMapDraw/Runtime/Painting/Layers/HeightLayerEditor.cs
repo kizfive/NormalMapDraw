@@ -41,11 +41,16 @@ namespace NormalMapDraw.Painting
     {
         private readonly IMaterialWorkspaceManager _workspaces;
         private readonly IHeightLayerDataOperations _data;
+        private readonly Action<int, HeightLayerRecord> _layerAdded;
 
-        public HeightLayerEditor(IMaterialWorkspaceManager workspaces, IHeightLayerDataOperations data = null)
+        public HeightLayerEditor(
+            IMaterialWorkspaceManager workspaces,
+            IHeightLayerDataOperations data = null,
+            Action<int, HeightLayerRecord> layerAdded = null)
         {
             _workspaces = workspaces ?? throw new ArgumentNullException(nameof(workspaces));
             _data = data ?? new MetadataOnlyHeightLayerDataOperations();
+            _layerAdded = layerAdded;
         }
 
         public IReadOnlyList<HeightLayerRecord> GetLayers(int materialIndex)
@@ -61,6 +66,7 @@ namespace NormalMapDraw.Painting
 
             var layer = new HeightLayerRecord { name = NormalizeName(name) };
             workspace.layers.Add(layer);
+            _layerAdded?.Invoke(materialIndex, layer);
             return layer;
         }
 
@@ -116,6 +122,7 @@ namespace NormalMapDraw.Painting
             };
             copy.dataEntry = await _data.DuplicateAsync(source.dataEntry, copy.layerId, cancellationToken);
             workspace.layers.Insert(sourceIndex + 1, copy);
+            _layerAdded?.Invoke(materialIndex, copy);
             return copy;
         }
 

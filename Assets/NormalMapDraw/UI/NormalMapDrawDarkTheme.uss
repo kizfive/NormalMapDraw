@@ -2,7 +2,7 @@
 
 .nmd-shell {
     color: #E7EDF1;
-    background-color: #101418;
+    background-color: rgba(16, 20, 24, 0);
     -unity-font-style: normal;
     -unity-text-align: middle-left;
 }

@@ -24,9 +24,6 @@ namespace NormalMapDraw.Platform.Android.Storage
 
         public static void EnsureInitialized()
         {
-#if UNITY_ANDROID && !UNITY_EDITOR
-            AndroidJNI.AttachCurrentThread();
-#endif
             if (Volatile.Read(ref s_initialized))
             {
                 return;

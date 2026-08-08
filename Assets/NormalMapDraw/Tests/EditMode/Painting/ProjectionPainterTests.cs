@@ -6,6 +6,7 @@ using NUnit.Framework;
 using NormalMapDraw.Core;
 using NormalMapDraw.Painting;
 using NormalMapDraw.Painting.Projection;
+using UnityEngine;
 
 namespace NormalMapDraw.Tests.Painting
 {
@@ -25,14 +26,16 @@ namespace NormalMapDraw.Tests.Painting
                 pressureAffectsStrength = false,
                 pressureGamma = 2f,
                 mirrorLocalX = true,
+                sizePixels = 10f,
+                spacing = 1f,
             };
 
             painter.BeginStroke(brush);
             painter.AddSamples(new[]
             {
-                new BrushSample(default, 0.5f, 0),
-                new BrushSample(default, 1f, 1),
-                new BrushSample(default, 0.25f, 2),
+                new BrushSample(new Vector2(0f, 0f), 0.5f, 0),
+                new BrushSample(new Vector2(10f, 0f), 1f, 1),
+                new BrushSample(new Vector2(20f, 0f), 0.25f, 2),
             });
             await painter.EndStrokeAsync(CancellationToken.None);
 

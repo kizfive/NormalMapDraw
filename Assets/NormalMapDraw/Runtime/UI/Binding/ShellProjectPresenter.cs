@@ -22,6 +22,7 @@ namespace NormalMapDraw.UI
         private bool _poseStable = true;
 
         public event Action<Exception> OperationFailed;
+        public event Action<int, bool> MaterialVisibilityChanged;
 
         private void Awake()
         {
@@ -82,6 +83,23 @@ namespace NormalMapDraw.UI
                 }
                 catch (Exception error) { Report(error); }
             });
+            BindBrushTool(root, "nmd-tool-raise", BrushTool.Raise);
+            BindBrushTool(root, "nmd-tool-lower", BrushTool.Lower);
+            BindBrushTool(root, "nmd-tool-blur", BrushTool.Blur);
+            BindBrushTool(root, "nmd-tool-erase", BrushTool.Erase);
+            BindBrushTool(root, "nmd-tool-stamp", BrushTool.Stamp);
+            root.Q<Toggle>("nmd-pressure-size")?.RegisterValueChangedCallback(evt => UpdateBrush(brush => brush.pressureAffectsSize = evt.newValue));
+            root.Q<Toggle>("nmd-pressure-strength")?.RegisterValueChangedCallback(evt => UpdateBrush(brush => brush.pressureAffectsStrength = evt.newValue));
+            root.Q<Toggle>("nmd-x-mirror-toggle")?.RegisterValueChangedCallback(evt => UpdateBrush(brush => brush.mirrorLocalX = evt.newValue));
+        }
+
+        private void BindBrushTool(VisualElement root, string buttonName, BrushTool tool)
+            => root.Q<Button>(buttonName)?.RegisterCallback<ClickEvent>(_ => UpdateBrush(brush => brush.tool = tool));
+
+        private void UpdateBrush(Action<BrushSettingsRecord> update)
+        {
+            if (_workspaces == null || _workspaces.ActiveMaterialIndex < 0) return;
+            update(_workspaces.GetRecord(_workspaces.ActiveMaterialIndex).brush);
         }
 
         private void RebuildMaterials(VisualElement root)
@@ -127,6 +145,7 @@ namespace NormalMapDraw.UI
             visible.RegisterCallback<PointerUpEvent>(evt =>
             {
                 visibility.visible = !visibility.visible;
+                MaterialVisibilityChanged?.Invoke(material.Index, visibility.visible);
                 evt.StopPropagation();
                 Refresh();
             });

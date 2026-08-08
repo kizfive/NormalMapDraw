@@ -84,11 +84,11 @@ namespace NormalMapDraw.Platform.Android.Storage
 
             var chunk = new sbyte[count];
             IntPtr arrayRef = IntPtr.Zero;
+            bool attached = false;
             try
             {
-#if UNITY_ANDROID && !UNITY_EDITOR
-                AndroidJNI.AttachCurrentThread();
-#endif
+                attached = SafPlatform.AttachWorkerJniThread();
+                SafJniStreamMethods.EnsureInitialized();
                 arrayRef = AndroidJNI.NewSByteArray(chunk);
                 var args = new jvalue[3];
                 args[0].l = arrayRef;
@@ -119,6 +119,7 @@ namespace NormalMapDraw.Platform.Android.Storage
                 {
                     AndroidJNI.DeleteLocalRef(arrayRef);
                 }
+                SafPlatform.DetachWorkerJniThread(attached);
             }
         }
 
@@ -243,11 +244,11 @@ namespace NormalMapDraw.Platform.Android.Storage
             var chunk = new sbyte[count];
             Buffer.BlockCopy(buffer, offset, chunk, 0, count);
             IntPtr arrayRef = IntPtr.Zero;
+            bool attached = false;
             try
             {
-#if UNITY_ANDROID && !UNITY_EDITOR
-                AndroidJNI.AttachCurrentThread();
-#endif
+                attached = SafPlatform.AttachWorkerJniThread();
+                SafJniStreamMethods.EnsureInitialized();
                 arrayRef = AndroidJNI.NewSByteArray(chunk);
                 var args = new jvalue[3];
                 args[0].l = arrayRef;
@@ -270,6 +271,7 @@ namespace NormalMapDraw.Platform.Android.Storage
                 {
                     AndroidJNI.DeleteLocalRef(arrayRef);
                 }
+                SafPlatform.DetachWorkerJniThread(attached);
             }
         }
 

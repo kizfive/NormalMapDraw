@@ -46,6 +46,19 @@ namespace NormalMapDraw.Painting
 
         public HashSet<string> DirtyLayerIds { get; } = new(StringComparer.Ordinal);
 
+        public RenderTexture AddResidentLayer(MaterialWorkspaceRecord workspace, HeightLayerRecord layer)
+        {
+            ThrowIfDisposed();
+            ValidateActive(workspace);
+            if (layer == null) throw new ArgumentNullException(nameof(layer));
+            if (_activeLayers.ContainsKey(layer.layerId)) throw new InvalidOperationException("Height layer is already resident.");
+            RenderTexture target = CreateLayerTexture(workspace.canvasWidth, workspace.canvasHeight, layer.name);
+            Clear(target);
+            _activeLayers.Add(layer.layerId, target);
+            DirtyLayerIds.Add(layer.layerId);
+            return target;
+        }
+
         public async Task SaveDirtyTilesAsync(MaterialWorkspaceRecord workspace, CancellationToken cancellationToken)
         {
             ThrowIfDisposed();

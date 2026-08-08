@@ -13,17 +13,26 @@ public final class SafResultActivity extends Activity {
     private static final String INTENT_EXTRA = "nmd.saf.intent";
     private static final String REQUEST_EXTRA = "nmd.saf.requestCode";
     private static final ConcurrentLinkedQueue<String> RESULTS = new ConcurrentLinkedQueue<>();
+    private static final String STATE_REQUEST_CODE = "nmd.saf.state.requestCode";
     private int requestCode;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        requestCode = state != null
+            ? state.getInt(STATE_REQUEST_CODE, 0)
+            : getIntent().getIntExtra(REQUEST_EXTRA, 0);
+        if (state != null) return;
         Intent embedded = getIntent().getParcelableExtra(INTENT_EXTRA);
-        requestCode = getIntent().getIntExtra(REQUEST_EXTRA, 0);
         if (embedded == null || requestCode <= 0) {
             deliver(RESULT_CANCELED, null);
             return;
         }
         startActivityForResult(embedded, requestCode);
+    }
+
+    @Override protected void onSaveInstanceState(Bundle state) {
+        state.putInt(STATE_REQUEST_CODE, requestCode);
+        super.onSaveInstanceState(state);
     }
 
     @Override protected void onActivityResult(int resultRequestCode, int resultCode, Intent data) {
