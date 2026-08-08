@@ -18,7 +18,7 @@ namespace NormalMapDraw.Pmx.Textures
         private TextureDecodeOptions _decodeOptions;
 
         public PmxTextureLoader()
-            : this(new TextureDecoderRegistry(), new UnityTextureDecoder())
+            : this(new TextureDecoderRegistry(), new UnityTextureDecoder(), new LegacyTextureDecoder())
         {
         }
 

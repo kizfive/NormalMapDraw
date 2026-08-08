@@ -3,7 +3,8 @@
   "rootNamespace": "NormalMapDraw",
   "references": [
     "NormalMapDraw.Core",
-    "NormalMapDraw.Rendering"
+    "NormalMapDraw.Rendering",
+    "Unity.InputSystem"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],
@@ -15,4 +16,3 @@
   "versionDefines": [],
   "noEngineReferences": false
 }
-
