@@ -1,0 +1,20 @@
+{
+  "name": "NormalMapDraw.UI",
+  "rootNamespace": "NormalMapDraw",
+  "references": [
+    "NormalMapDraw.Core",
+    "NormalMapDraw.App",
+    "NormalMapDraw.Painting",
+    "NormalMapDraw.Projects"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
+
