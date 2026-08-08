@@ -3,6 +3,7 @@
   "rootNamespace": "NormalMapDraw.Tests",
   "references": [
     "NormalMapDraw.Core",
+    "NormalMapDraw.Pmx.Parsing",
     "NormalMapDraw.Pmx.Textures"
   ],
   "includePlatforms": [
