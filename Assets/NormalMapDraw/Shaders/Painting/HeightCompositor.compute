@@ -1,0 +1,66 @@
+#pragma kernel ClearHeight
+#pragma kernel AddHeight
+#pragma kernel HeightToNormal
+
+#include "../Shared/NormalMapDrawCommon.hlsl"
+
+RWTexture2D<float> _CompositeHeight;
+Texture2D<float> _LayerHeight;
+RWTexture2D<float4> _CompositeNormal;
+Texture2D<float4> _BaseNormal;
+
+int2 _TextureSize;
+int2 _RegionOffset;
+int2 _RegionSize;
+float _LayerWeight;
+float _NormalStrength;
+int _UseBaseNormal;
+int _BaseNormalDirectX;
+
+bool NmdResolvePixel(uint3 dispatchId, out int2 pixel)
+{
+    pixel = int2(dispatchId.xy) + _RegionOffset;
+    return all(dispatchId.xy < (uint2)_RegionSize) && all(pixel < _TextureSize);
+}
+
+[numthreads(8, 8, 1)]
+void ClearHeight(uint3 dispatchId : SV_DispatchThreadID)
+{
+    int2 pixel;
+    if (!NmdResolvePixel(dispatchId, pixel)) return;
+    _CompositeHeight[pixel] = 0.0;
+}
+
+[numthreads(8, 8, 1)]
+void AddHeight(uint3 dispatchId : SV_DispatchThreadID)
+{
+    int2 pixel;
+    if (!NmdResolvePixel(dispatchId, pixel)) return;
+    _CompositeHeight[pixel] += _LayerHeight.Load(int3(pixel, 0)) * _LayerWeight;
+}
+
+float NmdReadHeight(int2 pixel)
+{
+    return _CompositeHeight[clamp(pixel, int2(0, 0), _TextureSize - 1)];
+}
+
+[numthreads(8, 8, 1)]
+void HeightToNormal(uint3 dispatchId : SV_DispatchThreadID)
+{
+    int2 pixel;
+    if (!NmdResolvePixel(dispatchId, pixel)) return;
+
+    float dx = (NmdReadHeight(pixel + int2(1, 0)) - NmdReadHeight(pixel - int2(1, 0))) * 0.5;
+    float dy = (NmdReadHeight(pixel + int2(0, 1)) - NmdReadHeight(pixel - int2(0, 1))) * 0.5;
+    float3 painted = NmdNormalizeSafe(float3(-dx * _NormalStrength, -dy * _NormalStrength, 1.0));
+    float3 result = painted;
+    if (_UseBaseNormal != 0)
+    {
+        float3 baseNormal = NmdDecodeNormal(
+            _BaseNormal.Load(int3(pixel, 0)).xyz,
+            _BaseNormalDirectX != 0 ? 1.0 : 0.0);
+        result = NmdBlendRnm(baseNormal, painted);
+    }
+
+    _CompositeNormal[pixel] = float4(NmdEncodeNormal(result, 0.0), 1.0);
+}
