@@ -1,0 +1,41 @@
+NormalMapDraw multi-material normal/height export — Blender setup guide
+--------------------------------------------------------------------
+
+1) Import your model
+   Import your model into Blender (for example an FBX or a converted mesh).
+
+2) Normal map (normal_gl.png / normal_dx.png)
+   - Add an Image Texture node and load the exported normal PNG.
+   - Set Color Space to "Non-Color".
+   - Add a Normal Map node and keep Space at Tangent Space.
+   - Connect the Normal Map output to the Principled BSDF Normal input.
+   - The default export is OpenGL +Y, which Blender interprets natively.
+   - If you exported DirectX -Y (file suffix *_normal_dx.png), invert the
+     green channel before the Normal Map node (1 - G via RGB Curves or
+     MixRGB), or apply the same compensation in your engine/material.
+
+3) Height map (height16.png)
+   - 16-bit grayscale PNG; set Color Space to "Non-Color".
+   - 0.5 is neutral height; above 0.5 raises, below 0.5 recesses.
+   - Feed it into a Bump node's Height input, or use it as displacement.
+   - Amplitude is controlled by Bump Strength / Displacement Scale.
+   - Height values outside [-1, 1] are clamped during export and a warning is added.
+
+4) Edge dilation
+   - UV islands are dilated before export: at least 4 px at 1K, 8 px at 2K
+     and 16 px at 4K (exact per-material values are in manifest.json).
+   - Enable anisotropic filtering and extended/clamped sampling at seams
+     to avoid dark seams.
+
+5) Material parameter hints
+   - PMX shininess to roughness: roughness = 1 / max(shininess, 1)^0.37;
+     metallic defaults to 0.
+   - manifest.json records file names, dimensions, direction, base-normal
+     composition and dilation for every material.
+   - If a material has a base normal, the normal PNG includes the RNM
+     composition; the height PNG contains height layers only and cannot
+     reproduce the base normal.
+
+6) Notes
+   - This version does not write back to PMX and does not generate Blender
+     Python scripts; wire the nodes manually.

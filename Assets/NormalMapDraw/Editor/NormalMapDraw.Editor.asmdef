@@ -4,6 +4,8 @@
   "references": [
     "NormalMapDraw.Core",
     "NormalMapDraw.App",
+    "NormalMapDraw.Painting",
+    "NormalMapDraw.UI",
     "Unity.RenderPipelines.Universal.Runtime"
   ],
   "includePlatforms": [

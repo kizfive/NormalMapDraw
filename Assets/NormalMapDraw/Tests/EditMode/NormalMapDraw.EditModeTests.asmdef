@@ -3,6 +3,7 @@
   "rootNamespace": "NormalMapDraw.Tests",
   "references": [
     "NormalMapDraw.Core",
+    "NormalMapDraw.Export",
     "NormalMapDraw.Painting",
     "NormalMapDraw.Pmx.Parsing",
     "NormalMapDraw.Pmx.Pose",

@@ -7,6 +7,9 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using NormalMapDraw.App;
+using NormalMapDraw.Painting.Input;
+using NormalMapDraw.UI;
+using UnityEngine.UIElements;
 
 namespace NormalMapDraw.Editor.Build
 {
@@ -14,6 +17,8 @@ namespace NormalMapDraw.Editor.Build
     {
         private const string ScenePath = "Assets/NormalMapDraw/Generated/Main.unity";
         private const string PipelinePath = "Assets/NormalMapDraw/Generated/NormalMapDrawURP.asset";
+        private const string PanelSettingsPath = "Assets/NormalMapDraw/Generated/NormalMapDrawPanelSettings.asset";
+        private const string ShellUxmlPath = "Assets/NormalMapDraw/UI/NormalMapDrawShell.uxml";
         private const string OutputPath = "Builds/Android/NormalMapDraw.apk";
 
         [MenuItem("NormalMapDraw/Build Android APK")]
@@ -90,13 +95,30 @@ namespace NormalMapDraw.Editor.Build
             GraphicsSettings.defaultRenderPipeline = pipeline;
             QualitySettings.renderPipeline = pipeline;
 
-            if (!File.Exists(ScenePath))
+            var panelSettings = AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelSettingsPath);
+            if (panelSettings == null)
             {
-                var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-                var root = new GameObject("NormalMapDraw");
-                root.AddComponent<AppBootstrap>();
-                EditorSceneManager.SaveScene(scene, ScenePath);
+                panelSettings = ScriptableObject.CreateInstance<PanelSettings>();
+                panelSettings.scaleMode = PanelScaleMode.ScaleWithScreenSize;
+                panelSettings.referenceResolution = new Vector2Int(1920, 1080);
+                panelSettings.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
+                panelSettings.match = 0.5f;
+                AssetDatabase.CreateAsset(panelSettings, PanelSettingsPath);
             }
+
+            var scene = File.Exists(ScenePath)
+                ? EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single)
+                : EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            GameObject root = GameObject.Find("NormalMapDraw") ?? new GameObject("NormalMapDraw");
+            if (root.GetComponent<AppBootstrap>() == null) root.AddComponent<AppBootstrap>();
+            if (root.GetComponent<PaintingInputRouter>() == null) root.AddComponent<PaintingInputRouter>();
+            var document = root.GetComponent<UIDocument>() ?? root.AddComponent<UIDocument>();
+            document.panelSettings = panelSettings;
+            document.visualTreeAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(ShellUxmlPath)
+                ?? throw new FileNotFoundException($"UI shell not found at {ShellUxmlPath}.");
+            if (root.GetComponent<NormalMapDrawShellController>() == null) root.AddComponent<NormalMapDrawShellController>();
+            if (root.GetComponent<ShellProjectPresenter>() == null) root.AddComponent<ShellProjectPresenter>();
+            EditorSceneManager.SaveScene(scene, ScenePath);
 
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             AssetDatabase.SaveAssets();

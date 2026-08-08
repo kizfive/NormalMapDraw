@@ -1,0 +1,359 @@
+/* NormalMapDraw visual tokens. Runtime localisation may replace TextElements in place. */
+
+.nmd-shell {
+    color: #E7EDF1;
+    background-color: #101418;
+    -unity-font-style: normal;
+    -unity-text-align: middle-left;
+}
+
+.nmd-shell Label,
+.nmd-shell Button,
+.nmd-shell TextField,
+.nmd-shell Toggle,
+.nmd-shell Slider,
+.nmd-shell ScrollView {
+    -unity-font-style: normal;
+}
+
+.nmd-shell Button {
+    color: #DCE5EA;
+    background-color: #20282E;
+    border-left-color: #2E3941;
+    border-right-color: #2E3941;
+    border-top-color: #2E3941;
+    border-bottom-color: #2E3941;
+    border-left-width: 1px;
+    border-right-width: 1px;
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+    border-bottom-left-radius: 6px;
+    border-bottom-right-radius: 6px;
+    -unity-text-align: middle-center;
+}
+
+.nmd-shell Button:hover {
+    color: #F5FBFD;
+    background-color: #29343C;
+    border-left-color: #46606B;
+    border-right-color: #46606B;
+    border-top-color: #46606B;
+    border-bottom-color: #46606B;
+}
+
+.nmd-shell Button:active {
+    background-color: #142C33;
+    border-left-color: #4CD6DF;
+    border-right-color: #4CD6DF;
+    border-top-color: #4CD6DF;
+    border-bottom-color: #4CD6DF;
+}
+
+.nmd-shell Button:focus {
+    border-left-color: #59DDE5;
+    border-right-color: #59DDE5;
+    border-top-color: #59DDE5;
+    border-bottom-color: #59DDE5;
+}
+
+.nmd-shell Button:disabled,
+.nmd-shell Toggle:disabled,
+.nmd-shell Slider:disabled {
+    color: #5B6870;
+    background-color: #171C20;
+    border-left-color: #222A30;
+    border-right-color: #222A30;
+    border-top-color: #222A30;
+    border-bottom-color: #222A30;
+}
+
+.nmd-shell .nmd-button--primary {
+    color: #061719;
+    background-color: #4CD6DF;
+    border-left-color: #4CD6DF;
+    border-right-color: #4CD6DF;
+    border-top-color: #4CD6DF;
+    border-bottom-color: #4CD6DF;
+}
+
+.nmd-shell .nmd-button--primary:hover {
+    color: #061719;
+    background-color: #74E5EA;
+    border-left-color: #74E5EA;
+    border-right-color: #74E5EA;
+    border-top-color: #74E5EA;
+    border-bottom-color: #74E5EA;
+}
+
+.nmd-shell .nmd-button--accent {
+    color: #F7F2FF;
+    background-color: #765ED1;
+    border-left-color: #8F78EA;
+    border-right-color: #8F78EA;
+    border-top-color: #8F78EA;
+    border-bottom-color: #8F78EA;
+}
+
+.nmd-shell .nmd-button--quiet {
+    background-color: #1A2025;
+}
+
+.nmd-shell .nmd-button--mini {
+    min-width: 76px;
+    min-height: 44px;
+    padding-left: 10px;
+    padding-right: 10px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    font-size: 11px;
+}
+
+.nmd-shell .nmd-icon-button {
+    min-width: 44px;
+    min-height: 44px;
+    padding-left: 6px;
+    padding-right: 6px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    font-size: 18px;
+}
+
+.nmd-shell .nmd-icon-button--small {
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 16px;
+}
+
+.nmd-shell .nmd-icon-button--accent {
+    color: #061719;
+    background-color: #4CD6DF;
+    border-left-color: #4CD6DF;
+    border-right-color: #4CD6DF;
+    border-top-color: #4CD6DF;
+    border-bottom-color: #4CD6DF;
+}
+
+.nmd-shell TextField,
+.nmd-shell .nmd-text-field {
+    min-height: 44px;
+    color: #E7EDF1;
+    background-color: #141A1F;
+    border-left-color: #2E3941;
+    border-right-color: #2E3941;
+    border-top-color: #2E3941;
+    border-bottom-color: #2E3941;
+    border-left-width: 1px;
+    border-right-width: 1px;
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+    border-bottom-left-radius: 6px;
+    border-bottom-right-radius: 6px;
+}
+
+.nmd-shell TextField:focus,
+.nmd-shell .nmd-text-field:focus {
+    border-left-color: #4CD6DF;
+    border-right-color: #4CD6DF;
+    border-top-color: #4CD6DF;
+    border-bottom-color: #4CD6DF;
+}
+
+.nmd-shell .nmd-text-field .unity-base-text-field__input {
+    color: #E7EDF1;
+    padding-left: 34px;
+    padding-right: 10px;
+}
+
+.nmd-shell Toggle {
+    min-height: 44px;
+    color: #AAB7BF;
+}
+
+.nmd-shell Toggle:hover {
+    color: #E7EDF1;
+}
+
+.nmd-shell Toggle .unity-toggle__input {
+    width: 34px;
+    height: 22px;
+    margin-right: 8px;
+    background-color: #303A42;
+    border-left-color: #4A5760;
+    border-right-color: #4A5760;
+    border-top-color: #4A5760;
+    border-bottom-color: #4A5760;
+    border-left-width: 1px;
+    border-right-width: 1px;
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
+    border-bottom-left-radius: 12px;
+    border-bottom-right-radius: 12px;
+}
+
+.nmd-shell Toggle:checked .unity-toggle__input {
+    background-color: #2F8B91;
+    border-left-color: #4CD6DF;
+    border-right-color: #4CD6DF;
+    border-top-color: #4CD6DF;
+    border-bottom-color: #4CD6DF;
+}
+
+.nmd-shell Toggle .unity-toggle__checkmark {
+    width: 16px;
+    height: 16px;
+    margin-left: 4px;
+    background-color: #AAB7BF;
+    border-top-left-radius: 9px;
+    border-top-right-radius: 9px;
+    border-bottom-left-radius: 9px;
+    border-bottom-right-radius: 9px;
+}
+
+.nmd-shell Toggle:checked .unity-toggle__checkmark {
+    background-color: #F4FFFF;
+}
+
+.nmd-shell .nmd-toggle--compact {
+    min-height: 38px;
+}
+
+.nmd-shell Slider {
+    min-height: 30px;
+    color: #4CD6DF;
+}
+
+.nmd-shell Slider .unity-base-slider__tracker {
+    height: 4px;
+    background-color: #303A42;
+    border-top-left-radius: 2px;
+    border-top-right-radius: 2px;
+    border-bottom-left-radius: 2px;
+    border-bottom-right-radius: 2px;
+}
+
+.nmd-shell Slider .unity-base-slider__dragger {
+    width: 18px;
+    height: 18px;
+    margin-top: -7px;
+    background-color: #DDFBFD;
+    border-left-color: #4CD6DF;
+    border-right-color: #4CD6DF;
+    border-top-color: #4CD6DF;
+    border-bottom-color: #4CD6DF;
+    border-left-width: 2px;
+    border-right-width: 2px;
+    border-top-width: 2px;
+    border-bottom-width: 2px;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+    border-bottom-left-radius: 10px;
+    border-bottom-right-radius: 10px;
+}
+
+.nmd-shell .nmd-scroll-region {
+    --unity-scroll-view-background-color: #151A1F;
+}
+
+.nmd-shell .nmd-scroll-region .unity-scroll-view__content-container {
+    background-color: #151A1F;
+}
+
+.nmd-shell .nmd-scroll-region .unity-scroller {
+    background-color: #151A1F;
+}
+
+.nmd-shell .nmd-scroll-region .unity-base-slider__dragger {
+    background-color: #46525A;
+}
+
+.nmd-shell .nmd-text-small {
+    color: #8B99A2;
+    font-size: 11px;
+}
+
+.nmd-shell .nmd-text-muted {
+    color: #77858E;
+}
+
+.nmd-shell .nmd-text-warning {
+    color: #E7B35E;
+}
+
+.nmd-shell .nmd-text-danger {
+    color: #FF7B83;
+}
+
+.nmd-shell .nmd-text-success {
+    color: #68D99C;
+}
+
+.nmd-shell .nmd-state-chip {
+    min-height: 24px;
+    padding-left: 8px;
+    padding-right: 8px;
+    padding-top: 3px;
+    padding-bottom: 3px;
+    color: #AAB7BF;
+    background-color: #222B31;
+    border-top-left-radius: 4px;
+    border-top-right-radius: 4px;
+    border-bottom-left-radius: 4px;
+    border-bottom-right-radius: 4px;
+    font-size: 11px;
+    -unity-text-align: middle-center;
+}
+
+.nmd-shell .nmd-state-chip--active {
+    color: #BDF5F7;
+    background-color: #17464A;
+}
+
+.nmd-shell .nmd-state-chip--warning {
+    color: #FFE5B2;
+    background-color: #4A361A;
+}
+
+.nmd-shell .nmd-state-chip--paused {
+    color: #E7D9FF;
+    background-color: #342B55;
+}
+
+.nmd-shell .nmd-state-chip--muted {
+    color: #77858E;
+    background-color: #1C2328;
+}
+
+.nmd-shell .nmd-status-dot {
+    font-size: 13px;
+}
+
+.nmd-shell .nmd-status-dot--ok {
+    color: #68D99C;
+}
+
+.nmd-shell .nmd-status-dot--warning {
+    color: #E7B35E;
+}
+
+.nmd-shell .nmd-status-dot--danger {
+    color: #FF7B83;
+}
+
+.nmd-shell .nmd-template {
+    display: none;
+}
+
+.nmd-shell.nmd-visual-fixture .nmd-template {
+    display: flex;
+}
+
+.nmd-shell.nmd-visual-fixture .nmd-material-list-empty,
+.nmd-shell.nmd-visual-fixture .nmd-layer-list-empty {
+    display: none;
+}

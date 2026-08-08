@@ -1,0 +1,328 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="project://database/Assets/NormalMapDraw/UI/NormalMapDrawDarkTheme.uss" />
+    <Style src="project://database/Assets/NormalMapDraw/UI/NormalMapDrawShell.uss" />
+
+    <!--
+        Runtime binding contract:
+        - nmd-layout-tablet (default), nmd-layout-phone-landscape, nmd-layout-portrait
+        - rows named *-template are cloneable data templates, never model data
+        - labels intentionally carry bilingual placeholder copy until Localization binds them
+    -->
+    <ui:VisualElement name="nmd-shell" class="nmd-shell nmd-layout-tablet">
+        <ui:VisualElement name="nmd-toolbar" class="nmd-toolbar">
+            <ui:VisualElement name="nmd-brand-block" class="nmd-brand-block">
+                <ui:Label name="nmd-brand" class="nmd-brand" text="NORMALMAPDRAW" />
+                <ui:Label name="nmd-brand-subtitle" class="nmd-brand-subtitle" text="PMX NORMAL PAINT" />
+            </ui:VisualElement>
+            <ui:VisualElement name="nmd-project-block" class="nmd-project-block">
+                <ui:Label name="nmd-project-name" class="nmd-project-name" text="未命名工程 / Untitled project" />
+                <ui:Label name="nmd-project-dirty" class="nmd-project-dirty" text="● 已修改 / Edited" />
+            </ui:VisualElement>
+            <ui:VisualElement name="nmd-toolbar-actions" class="nmd-toolbar-actions">
+                <ui:Button name="nmd-open-project" class="nmd-button nmd-button--quiet" text="打开工程 / Open" tooltip="打开 .nmdproj / Open project" />
+                <ui:Button name="nmd-import-pmx" class="nmd-button nmd-button--primary" text="导入 PMX / Import" tooltip="选择模型目录和 PMX 文件 / Select model folder and PMX" />
+                <ui:Button name="nmd-save-project" class="nmd-button nmd-button--quiet" text="保存 / Save" tooltip="保存当前工程 / Save project" />
+                <ui:Button name="nmd-export-maps" class="nmd-button nmd-button--accent" text="导出多材质 / Export maps" tooltip="导出勾选材质的法线与高度 / Export selected material maps" />
+                <ui:VisualElement name="nmd-save-indicator" class="nmd-save-indicator">
+                    <ui:Label name="nmd-save-state-icon" class="nmd-status-dot nmd-status-dot--ok" text="●" />
+                    <ui:Label name="nmd-save-state" class="nmd-text-small" text="已保存 / Saved" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="nmd-main-layout" class="nmd-main-layout">
+            <ui:VisualElement name="nmd-material-panel" class="nmd-panel nmd-material-panel">
+                <ui:VisualElement name="nmd-material-header" class="nmd-panel-header">
+                    <ui:VisualElement name="nmd-material-title-block" class="nmd-title-block">
+                        <ui:Label name="nmd-material-title" class="nmd-panel-title" text="材质 / Materials" />
+                        <ui:Label name="nmd-material-count" class="nmd-panel-caption" text="0 个材质 / 0 materials" />
+                    </ui:VisualElement>
+                    <ui:Button name="nmd-material-refresh" class="nmd-icon-button" text="↻" tooltip="重新读取材质 / Refresh materials" />
+                </ui:VisualElement>
+                <ui:VisualElement name="nmd-material-search-row" class="nmd-search-row">
+                    <ui:TextField name="nmd-material-search" class="nmd-text-field nmd-search-field" text="" label="" />
+                    <ui:Label name="nmd-material-search-icon" class="nmd-search-icon" text="⌕" />
+                </ui:VisualElement>
+                <ui:VisualElement name="nmd-material-legend" class="nmd-material-legend">
+                    <ui:Label name="nmd-material-legend-index" class="nmd-legend-label" text="#" />
+                    <ui:Label name="nmd-material-legend-name" class="nmd-legend-label" text="材质名称 / Name" />
+                    <ui:Label name="nmd-material-legend-assets" class="nmd-legend-label" text="纹理 / Assets" />
+                    <ui:Label name="nmd-material-legend-state" class="nmd-legend-label" text="状态 / State" />
+                </ui:VisualElement>
+                <ui:ScrollView name="nmd-material-list" class="nmd-scroll-region nmd-material-list">
+                    <ui:VisualElement name="nmd-material-list-empty" class="nmd-empty-state">
+                        <ui:Label name="nmd-material-empty-icon" class="nmd-empty-state-icon" text="◇" />
+                        <ui:Label name="nmd-material-empty-title" class="nmd-empty-state-title" text="导入 PMX 以查看材质" />
+                        <ui:Label name="nmd-material-empty-caption" class="nmd-empty-state-caption" text="Import a PMX to inspect materials" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="nmd-material-row-template" class="nmd-material-row nmd-template">
+                        <ui:Label name="nmd-material-index" class="nmd-material-index" text="#" />
+                        <ui:VisualElement name="nmd-material-name-block" class="nmd-material-name-block">
+                            <ui:Label name="nmd-material-name-zh" class="nmd-material-name" text="材质名称" />
+                            <ui:Label name="nmd-material-name-en" class="nmd-material-name-en" text="Material name" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="nmd-material-asset-chips" class="nmd-chip-stack">
+                            <ui:Label name="nmd-material-base-chip" class="nmd-asset-chip" text="BASE" />
+                            <ui:Label name="nmd-material-sphere-chip" class="nmd-asset-chip nmd-asset-chip--sphere" text="SPH/SPA" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="nmd-material-state-block" class="nmd-material-state-block">
+                            <ui:Label name="nmd-material-visibility" class="nmd-visibility-glyph" text="●" />
+                            <ui:Label name="nmd-material-paint-state" class="nmd-paint-state" text="未绘制 / Empty" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:ScrollView>
+                <ui:VisualElement name="nmd-material-footer" class="nmd-panel-footer">
+                    <ui:Label name="nmd-material-footer-tip" class="nmd-text-small" text="点击材质即可独立绘制 / Select a material to paint independently" />
+                    <ui:Label name="nmd-material-footer-warning" class="nmd-text-small nmd-text-warning" text="UV0 检查将在加载后显示 / UV0 checks appear after load" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement name="nmd-center-stage" class="nmd-center-stage">
+                <ui:VisualElement name="nmd-viewport" class="nmd-viewport">
+                    <ui:VisualElement name="nmd-viewport-grid" class="nmd-viewport-grid" />
+                    <ui:VisualElement name="nmd-viewport-topline" class="nmd-viewport-topline">
+                        <ui:VisualElement name="nmd-active-material-label" class="nmd-viewport-title-group">
+                            <ui:Label name="nmd-active-material-title" class="nmd-viewport-title" text="未选择材质 / No active material" />
+                            <ui:Label name="nmd-active-material-meta" class="nmd-viewport-caption" text="0 tris · UV0 — · 4K canvas" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="nmd-viewport-state-chips" class="nmd-chip-row">
+                            <ui:Label name="nmd-viewport-pressure-status" class="nmd-state-chip nmd-state-chip--active" text="压力 ON" />
+                            <ui:Label name="nmd-viewport-pose-status" class="nmd-state-chip nmd-state-chip--paused" text="姿态暂停 / Pose paused" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="nmd-model-placeholder" class="nmd-model-placeholder">
+                        <ui:VisualElement name="nmd-model-head" class="nmd-model-head" />
+                        <ui:VisualElement name="nmd-model-body" class="nmd-model-body" />
+                        <ui:VisualElement name="nmd-model-highlight" class="nmd-model-highlight" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="nmd-viewport-gizmo" class="nmd-viewport-gizmo">
+                        <ui:Label name="nmd-gizmo-x" class="nmd-gizmo-axis nmd-gizmo-axis--x" text="X" />
+                        <ui:Label name="nmd-gizmo-y" class="nmd-gizmo-axis nmd-gizmo-axis--y" text="Y" />
+                        <ui:Label name="nmd-gizmo-z" class="nmd-gizmo-axis nmd-gizmo-axis--z" text="Z" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="nmd-brush-cursor" class="nmd-brush-cursor nmd-brush-cursor--hidden" />
+                    <ui:VisualElement name="nmd-viewport-state-rail" class="nmd-viewport-state-rail">
+                        <ui:Label name="nmd-state-stylus" class="nmd-state-rail-item nmd-state-rail-item--ok" text="● 笔 / Stylus" />
+                        <ui:Label name="nmd-state-tail-erase" class="nmd-state-rail-item nmd-state-rail-item--active" text="▾ 笔尾擦除 / Tail erase" />
+                        <ui:Label name="nmd-state-side-invert" class="nmd-state-rail-item nmd-state-rail-item--active" text="◐ 侧键反转 / Side invert" />
+                        <ui:Label name="nmd-state-finger" class="nmd-state-rail-item" text="○ 手指绘制 OFF / Finger OFF" />
+                        <ui:Label name="nmd-state-mirror" class="nmd-state-rail-item nmd-state-rail-item--active" text="↔ X 镜像 ON / X mirror" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="nmd-viewport-overlay-stack" class="nmd-viewport-overlay-stack">
+                        <ui:VisualElement name="nmd-load-overlay" class="nmd-viewport-overlay nmd-overlay--hidden">
+                            <ui:Label name="nmd-load-title" class="nmd-overlay-title" text="正在加载模型 / Loading model" />
+                            <ui:ProgressBar name="nmd-load-progress" class="nmd-progress" title="PMX / textures / pose" low-value="0" high-value="1" value="0.42" />
+                            <ui:Label name="nmd-load-detail" class="nmd-overlay-caption" text="解析材质与 UV… / Parsing materials and UVs…" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="nmd-paint-block-overlay" class="nmd-viewport-overlay nmd-overlay--hidden">
+                            <ui:Label name="nmd-paint-block-title" class="nmd-overlay-title" text="暂不可绘制 / Painting paused" />
+                            <ui:Label name="nmd-paint-block-reason" class="nmd-overlay-caption" text="材质切换或姿态更新中 / Switching material or updating pose" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="nmd-viewport-hint" class="nmd-viewport-hint">
+                        <ui:Label name="nmd-viewport-hint-text" class="nmd-text-small" text="单指旋转 · 双指平移/缩放 · 笔绘制 / One finger orbit · two fingers pan/zoom" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="nmd-viewport-toolbar" class="nmd-viewport-toolbar">
+                    <ui:VisualElement name="nmd-viewport-tool-group" class="nmd-tool-group">
+                        <ui:Button name="nmd-undo" class="nmd-tool-button" text="↶" tooltip="撤销 / Undo" />
+                        <ui:Button name="nmd-redo" class="nmd-tool-button" text="↷" tooltip="重做 / Redo" />
+                        <ui:Button name="nmd-reset-view" class="nmd-tool-button nmd-tool-button--wide" text="重置视图 / Reset view" tooltip="重置相机视图 / Reset camera" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="nmd-viewport-toolbar-status" class="nmd-chip-row">
+                        <ui:Label name="nmd-uv-status" class="nmd-state-chip nmd-state-chip--warning" text="UV0 未检查 / UV0 pending" />
+                        <ui:Label name="nmd-overlap-status" class="nmd-state-chip nmd-state-chip--muted" text="重叠 UV — / overlap —" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement name="nmd-inspector-panel" class="nmd-panel nmd-inspector-panel">
+                <ui:VisualElement name="nmd-active-material-summary" class="nmd-active-material-summary">
+                    <ui:VisualElement name="nmd-active-material-swatch" class="nmd-material-swatch" />
+                    <ui:VisualElement name="nmd-active-material-summary-copy" class="nmd-summary-copy">
+                        <ui:Label name="nmd-inspector-material-name" class="nmd-summary-title" text="未选择材质" />
+                        <ui:Label name="nmd-inspector-material-meta" class="nmd-summary-caption" text="Select a material to begin" />
+                    </ui:VisualElement>
+                    <ui:Label name="nmd-inspector-material-index" class="nmd-summary-index" text="#—" />
+                </ui:VisualElement>
+                <ui:VisualElement name="nmd-inspector-tabs" class="nmd-segmented-tabs">
+                    <ui:Button name="nmd-tab-layers" class="nmd-segment nmd-segment--selected" text="图层 / Layers" />
+                    <ui:Button name="nmd-tab-brush" class="nmd-segment" text="笔刷 / Brush" />
+                    <ui:Button name="nmd-tab-preview" class="nmd-segment" text="预览 / Preview" />
+                </ui:VisualElement>
+                <ui:ScrollView name="nmd-inspector-scroll" class="nmd-scroll-region nmd-inspector-scroll">
+                    <ui:VisualElement name="nmd-layer-section" class="nmd-inspector-section">
+                        <ui:VisualElement name="nmd-layer-section-header" class="nmd-section-header">
+                            <ui:VisualElement name="nmd-layer-title-block" class="nmd-title-block">
+                                <ui:Label name="nmd-layer-title" class="nmd-section-title" text="高度图层 / Height layers" />
+                                <ui:Label name="nmd-layer-count" class="nmd-panel-caption" text="0 / 8 layers" />
+                            </ui:VisualElement>
+                            <ui:VisualElement name="nmd-layer-actions" class="nmd-inline-actions">
+                                <ui:Button name="nmd-add-layer" class="nmd-icon-button nmd-icon-button--accent" text="＋" tooltip="新建图层 / New layer" />
+                                <ui:Button name="nmd-layer-more" class="nmd-icon-button" text="⋯" tooltip="图层操作 / Layer actions" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="nmd-layer-list" class="nmd-layer-list">
+                            <ui:VisualElement name="nmd-layer-list-empty" class="nmd-empty-inline">
+                                <ui:Label name="nmd-layer-empty-text" class="nmd-text-small" text="选择材质后创建高度图层 / Select a material to add layers" />
+                            </ui:VisualElement>
+                            <ui:VisualElement name="nmd-layer-row-template" class="nmd-layer-row nmd-template">
+                                <ui:Label name="nmd-layer-drag-handle" class="nmd-drag-handle" text="⋮⋮" />
+                                <ui:Label name="nmd-layer-visibility" class="nmd-visibility-glyph" text="●" />
+                                <ui:VisualElement name="nmd-layer-swatch" class="nmd-layer-swatch" />
+                                <ui:VisualElement name="nmd-layer-copy" class="nmd-layer-copy">
+                                    <ui:Label name="nmd-layer-name" class="nmd-layer-name" text="图层名称 / Layer name" />
+                                    <ui:Label name="nmd-layer-subtitle" class="nmd-layer-subtitle" text="高度 · Normalized height" />
+                                </ui:VisualElement>
+                                <ui:Label name="nmd-layer-opacity-value" class="nmd-layer-value" text="100%" />
+                                <ui:Button name="nmd-layer-more-row" class="nmd-icon-button nmd-icon-button--small" text="⋯" tooltip="图层操作 / Layer actions" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="nmd-layer-global-controls" class="nmd-control-stack">
+                            <ui:VisualElement name="nmd-layer-opacity-control" class="nmd-control-row">
+                                <ui:Label name="nmd-layer-opacity-label" class="nmd-control-label" text="不透明度 / Opacity" />
+                                <ui:Label name="nmd-layer-opacity-readout" class="nmd-control-readout" text="100%" />
+                                <ui:Slider name="nmd-layer-opacity" class="nmd-slider" low-value="0" high-value="1" value="1" />
+                            </ui:VisualElement>
+                            <ui:VisualElement name="nmd-layer-height-control" class="nmd-control-row">
+                                <ui:Label name="nmd-layer-height-label" class="nmd-control-label" text="高度强度 / Height strength" />
+                                <ui:Label name="nmd-layer-height-readout" class="nmd-control-readout" text="1.00" />
+                                <ui:Slider name="nmd-layer-height" class="nmd-slider" low-value="-2" high-value="2" value="1" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+
+                    <ui:VisualElement name="nmd-brush-section" class="nmd-inspector-section">
+                        <ui:VisualElement name="nmd-brush-section-header" class="nmd-section-header">
+                            <ui:VisualElement name="nmd-brush-title-block" class="nmd-title-block">
+                                <ui:Label name="nmd-brush-title" class="nmd-section-title" text="笔刷 / Brush" />
+                                <ui:Label name="nmd-brush-name" class="nmd-panel-caption" text="软圆 · Soft round" />
+                            </ui:VisualElement>
+                            <ui:Button name="nmd-brush-library" class="nmd-button nmd-button--mini" text="预设 / Presets" tooltip="打开笔刷预设 / Open brush presets" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="nmd-brush-preset-grid" class="nmd-brush-preset-grid">
+                            <ui:Button name="nmd-brush-preset-hard" class="nmd-brush-preset nmd-brush-preset--selected" text="硬圆\nHard" />
+                            <ui:Button name="nmd-brush-preset-soft" class="nmd-brush-preset" text="软圆\nSoft" />
+                            <ui:Button name="nmd-brush-preset-texture" class="nmd-brush-preset" text="纹理\nTexture" />
+                            <ui:Button name="nmd-brush-preset-stamp" class="nmd-brush-preset" text="盖章\nStamp" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="nmd-brush-parameters" class="nmd-parameter-grid">
+                            <ui:VisualElement name="nmd-brush-size-control" class="nmd-control-row">
+                                <ui:Label name="nmd-brush-size-label" class="nmd-control-label" text="大小 / Size" />
+                                <ui:Label name="nmd-brush-size-readout" class="nmd-control-readout" text="128 px" />
+                                <ui:Slider name="nmd-brush-size" class="nmd-slider" low-value="1" high-value="1024" value="128" />
+                            </ui:VisualElement>
+                            <ui:VisualElement name="nmd-brush-hardness-control" class="nmd-control-row">
+                                <ui:Label name="nmd-brush-hardness-label" class="nmd-control-label" text="硬度 / Hardness" />
+                                <ui:Label name="nmd-brush-hardness-readout" class="nmd-control-readout" text="65%" />
+                                <ui:Slider name="nmd-brush-hardness" class="nmd-slider" low-value="0" high-value="1" value="0.65" />
+                            </ui:VisualElement>
+                            <ui:VisualElement name="nmd-brush-spacing-control" class="nmd-control-row">
+                                <ui:Label name="nmd-brush-spacing-label" class="nmd-control-label" text="间距 / Spacing" />
+                                <ui:Label name="nmd-brush-spacing-readout" class="nmd-control-readout" text="12%" />
+                                <ui:Slider name="nmd-brush-spacing" class="nmd-slider" low-value="0.01" high-value="1" value="0.12" />
+                            </ui:VisualElement>
+                            <ui:VisualElement name="nmd-brush-rotation-control" class="nmd-control-row">
+                                <ui:Label name="nmd-brush-rotation-label" class="nmd-control-label" text="旋转 / Rotation" />
+                                <ui:Label name="nmd-brush-rotation-readout" class="nmd-control-readout" text="0°" />
+                                <ui:Slider name="nmd-brush-rotation" class="nmd-slider" low-value="-180" high-value="180" value="0" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="nmd-pressure-mapping" class="nmd-pressure-mapping">
+                            <ui:Label name="nmd-pressure-title" class="nmd-subsection-title" text="压感映射 / Pressure mapping" />
+                            <ui:VisualElement name="nmd-pressure-controls" class="nmd-pressure-controls">
+                                <ui:Toggle name="nmd-pressure-size" class="nmd-toggle nmd-toggle--compact" label="大小 Size" value="true" />
+                                <ui:Toggle name="nmd-pressure-strength" class="nmd-toggle nmd-toggle--compact" label="强度 Strength" value="true" />
+                            </ui:VisualElement>
+                            <ui:VisualElement name="nmd-pressure-curve" class="nmd-pressure-curve">
+                                <ui:VisualElement name="nmd-pressure-curve-grid" class="nmd-pressure-curve-grid" />
+                                <ui:VisualElement name="nmd-pressure-curve-line" class="nmd-pressure-curve-line" />
+                                <ui:Label name="nmd-pressure-curve-caption" class="nmd-text-small" text="曲线 / Curve · Gamma 1.00" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="nmd-brush-behavior" class="nmd-toggle-grid">
+                            <ui:Toggle name="nmd-tail-erase-toggle" class="nmd-toggle" label="笔尾擦除 Tail erase" value="true" />
+                            <ui:Toggle name="nmd-side-invert-toggle" class="nmd-toggle" label="侧键反转 Side invert" value="true" />
+                            <ui:Toggle name="nmd-finger-paint-toggle" class="nmd-toggle" label="手指绘制 Finger paint" value="false" />
+                            <ui:Toggle name="nmd-x-mirror-toggle" class="nmd-toggle" label="X 镜像 X mirror" value="true" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+
+                    <ui:VisualElement name="nmd-preview-section" class="nmd-inspector-section">
+                        <ui:VisualElement name="nmd-preview-section-header" class="nmd-section-header">
+                            <ui:VisualElement name="nmd-preview-title-block" class="nmd-title-block">
+                                <ui:Label name="nmd-preview-title" class="nmd-section-title" text="PBR 预览 / PBR preview" />
+                                <ui:Label name="nmd-preview-caption" class="nmd-panel-caption" text="仅覆盖预览，不修改 PMX / Preview only" />
+                            </ui:VisualElement>
+                            <ui:Label name="nmd-preview-rnm" class="nmd-state-chip nmd-state-chip--active" text="RNM" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="nmd-preview-mode-row" class="nmd-preview-mode-row">
+                            <ui:Button name="nmd-preview-mode-pbr" class="nmd-preview-mode nmd-preview-mode--selected" text="PBR" />
+                            <ui:Button name="nmd-preview-mode-base" class="nmd-preview-mode" text="原材质" />
+                            <ui:Button name="nmd-preview-mode-gray" class="nmd-preview-mode" text="灰模" />
+                            <ui:Button name="nmd-preview-mode-normal" class="nmd-preview-mode" text="法线" />
+                            <ui:Button name="nmd-preview-mode-height" class="nmd-preview-mode" text="高度" />
+                            <ui:Button name="nmd-preview-mode-uv" class="nmd-preview-mode" text="UV" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="nmd-preview-controls" class="nmd-control-stack">
+                            <ui:VisualElement name="nmd-normal-strength-control" class="nmd-control-row">
+                                <ui:Label name="nmd-normal-strength-label" class="nmd-control-label" text="法线强度 / Normal strength" />
+                                <ui:Label name="nmd-normal-strength-readout" class="nmd-control-readout" text="1.00" />
+                                <ui:Slider name="nmd-normal-strength" class="nmd-slider" low-value="0" high-value="2" value="1" />
+                            </ui:VisualElement>
+                            <ui:VisualElement name="nmd-roughness-control" class="nmd-control-row">
+                                <ui:Label name="nmd-roughness-label" class="nmd-control-label" text="粗糙度 / Roughness" />
+                                <ui:Label name="nmd-roughness-readout" class="nmd-control-readout" text="0.62" />
+                                <ui:Slider name="nmd-roughness" class="nmd-slider" low-value="0" high-value="1" value="0.62" />
+                            </ui:VisualElement>
+                            <ui:VisualElement name="nmd-metallic-control" class="nmd-control-row">
+                                <ui:Label name="nmd-metallic-label" class="nmd-control-label" text="金属度 / Metallic" />
+                                <ui:Label name="nmd-metallic-readout" class="nmd-control-readout" text="0.00" />
+                                <ui:Slider name="nmd-metallic" class="nmd-slider" low-value="0" high-value="1" value="0" />
+                            </ui:VisualElement>
+                            <ui:VisualElement name="nmd-sph-spa-control" class="nmd-control-row">
+                                <ui:Label name="nmd-sph-spa-label" class="nmd-control-label" text="SPH / SPA 强度" />
+                                <ui:Label name="nmd-sph-spa-readout" class="nmd-control-readout" text="100%" />
+                                <ui:Slider name="nmd-sph-spa" class="nmd-slider" low-value="0" high-value="2" value="1" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:ScrollView>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="nmd-mobile-panel-tabs" class="nmd-mobile-panel-tabs">
+            <ui:Button name="nmd-mobile-materials" class="nmd-mobile-panel-tab nmd-mobile-panel-tab--selected" text="材质 / Materials" />
+            <ui:Button name="nmd-mobile-viewport" class="nmd-mobile-panel-tab" text="视口 / Viewport" />
+            <ui:Button name="nmd-mobile-inspector" class="nmd-mobile-panel-tab" text="编辑 / Inspector" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="nmd-bottom-bar" class="nmd-bottom-bar">
+            <ui:VisualElement name="nmd-check-mode-bar" class="nmd-check-mode-bar">
+                <ui:Label name="nmd-check-mode-label" class="nmd-bottom-label" text="检查 / Check" />
+                <ui:Button name="nmd-check-pbr" class="nmd-check-mode nmd-check-mode--selected" text="PBR 最终" />
+                <ui:Button name="nmd-check-base" class="nmd-check-mode" text="原材质" />
+                <ui:Button name="nmd-check-gray" class="nmd-check-mode" text="灰模受光" />
+                <ui:Button name="nmd-check-normal" class="nmd-check-mode" text="法线 RGB" />
+                <ui:Button name="nmd-check-height" class="nmd-check-mode" text="高度灰度" />
+                <ui:Button name="nmd-check-uv" class="nmd-check-mode" text="UV 线框" />
+            </ui:VisualElement>
+            <ui:VisualElement name="nmd-bottom-status" class="nmd-bottom-status">
+                <ui:Label name="nmd-cache-status" class="nmd-bottom-status-item" text="缓存 0 MB / Cache 0 MB" />
+                <ui:Label name="nmd-performance-status" class="nmd-bottom-status-item" text="帧率 — · 延迟 — / FPS — · latency —" />
+                <ui:Label name="nmd-material-switch-status" class="nmd-bottom-status-item nmd-bottom-status-item--accent" text="就绪 / Ready" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="nmd-portrait-overlay" class="nmd-portrait-overlay">
+            <ui:Label name="nmd-portrait-icon" class="nmd-portrait-icon" text="▣" />
+            <ui:Label name="nmd-portrait-title" class="nmd-overlay-title" text="请横屏使用 / Rotate to landscape" />
+            <ui:Label name="nmd-portrait-caption" class="nmd-overlay-caption" text="NormalMapDraw 为平板绘画布局优化 / The canvas is optimized for landscape painting" />
+        </ui:VisualElement>
+
+        <!-- Cloneable rows. Kept in the visual tree for stable UQuery names; hidden by USS. -->
+        <ui:VisualElement name="nmd-global-warning-tray" class="nmd-global-warning-tray">
+            <ui:Label name="nmd-global-warning" class="nmd-warning-banner" text="UV 重叠会共享笔触；超出 0–1 的 UV 将循环处理 / Overlapping UVs share strokes; repeating UVs wrap" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
