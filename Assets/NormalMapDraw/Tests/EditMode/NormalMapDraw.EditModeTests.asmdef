@@ -6,7 +6,8 @@
     "NormalMapDraw.Painting",
     "NormalMapDraw.Pmx.Parsing",
     "NormalMapDraw.Pmx.Pose",
-    "NormalMapDraw.Pmx.Textures"
+    "NormalMapDraw.Pmx.Textures",
+    "NormalMapDraw.Projects"
   ],
   "includePlatforms": [
     "Editor"
