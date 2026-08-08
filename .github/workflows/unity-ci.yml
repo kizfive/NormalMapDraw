@@ -10,8 +10,18 @@ permissions:
   contents: write
 
 jobs:
+  source-verification:
+    name: Source and license boundaries
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify source boundaries
+        shell: pwsh
+        run: ./tools/verify-source.ps1
+
   editmode-tests:
     name: EditMode tests
+    needs: source-verification
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -66,4 +76,3 @@ jobs:
           files: |
             Builds/Android/NormalMapDraw.apk
             Builds/Android/NormalMapDraw.apk.sha256
-
