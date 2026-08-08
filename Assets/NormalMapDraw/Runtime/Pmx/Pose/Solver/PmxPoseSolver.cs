@@ -13,6 +13,7 @@ namespace NormalMapDraw.Pmx.Pose
     {
         private const int MaximumIkIterations = 256;
         private const float PositionEpsilonSquared = 1e-10f;
+        private readonly object _sync = new();
 
         private PmxAsset _asset;
         private PmxBoneData[] _bones = Array.Empty<PmxBoneData>();
@@ -24,6 +25,8 @@ namespace NormalMapDraw.Pmx.Pose
 
         public void Bind(PmxAsset asset)
         {
+            lock (_sync)
+            {
             _asset = asset ?? throw new ArgumentNullException(nameof(asset));
             _bones = new PmxBoneData[asset.Bones.Count];
             _states = new BoneState[_bones.Length];
@@ -51,10 +54,13 @@ namespace NormalMapDraw.Pmx.Pose
 
             EvaluateRestPose();
             EvaluateWorld();
+            }
         }
 
         public void SetLocalRotation(int boneIndex, Quaternion rotation)
         {
+            lock (_sync)
+            {
             EnsureBound();
             ValidateBoneIndex(boneIndex);
             if (!_bones[boneIndex].CanRotate)
@@ -64,10 +70,13 @@ namespace NormalMapDraw.Pmx.Pose
 
             _states[boneIndex].LocalRotation = ConstrainRotation(_bones[boneIndex], NormalizeSafe(rotation));
             EvaluateWorld();
+            }
         }
 
         public void SetLocalTranslation(int boneIndex, Vector3 translation)
         {
+            lock (_sync)
+            {
             EnsureBound();
             ValidateBoneIndex(boneIndex);
             if (!_bones[boneIndex].CanTranslate && _bones[boneIndex].ParentIndex >= 0)
@@ -77,10 +86,13 @@ namespace NormalMapDraw.Pmx.Pose
 
             _states[boneIndex].LocalTranslation = IsFinite(translation) ? translation : Vector3.zero;
             EvaluateWorld();
+            }
         }
 
         public void SolveDeclaredIk()
         {
+            lock (_sync)
+            {
             EnsureBound();
             EvaluateWorld();
             for (int goalIndex = 0; goalIndex < _bones.Length; goalIndex++)
@@ -163,19 +175,25 @@ namespace NormalMapDraw.Pmx.Pose
             }
 
             EvaluateWorld();
+            }
         }
 
         public void ResetBone(int boneIndex)
         {
+            lock (_sync)
+            {
             EnsureBound();
             ValidateBoneIndex(boneIndex);
             _states[boneIndex].LocalRotation = Quaternion.identity;
             _states[boneIndex].LocalTranslation = Vector3.zero;
             EvaluateWorld();
+            }
         }
 
         public void ResetAll()
         {
+            lock (_sync)
+            {
             EnsureBound();
             for (int i = 0; i < _states.Length; i++)
             {
@@ -184,13 +202,17 @@ namespace NormalMapDraw.Pmx.Pose
             }
 
             EvaluateWorld();
+            }
         }
 
         public IReadOnlyList<Matrix4x4> GetSkinningMatrices()
         {
-            EnsureBound();
-            EvaluateWorld();
-            return _skinning;
+            lock (_sync)
+            {
+                EnsureBound();
+                EvaluateWorld();
+                return Array.AsReadOnly((Matrix4x4[])_skinning.Clone());
+            }
         }
 
         private void EvaluateRestPose()
@@ -408,4 +430,3 @@ namespace NormalMapDraw.Pmx.Pose
         }
     }
 }
-
