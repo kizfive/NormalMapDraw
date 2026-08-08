@@ -40,6 +40,23 @@ namespace NormalMapDraw.Core
         public string NameEnglish { get; set; } = string.Empty;
         public int ParentIndex { get; set; } = -1;
         public Vector3 RestPosition { get; set; }
+        public int TransformLayer { get; set; }
+        public bool CanRotate { get; set; }
+        public bool CanTranslate { get; set; }
+        public bool IsVisible { get; set; }
+        public bool IsEnabled { get; set; }
+        public int TailBoneIndex { get; set; } = -1;
+        public Vector3 TailOffset { get; set; }
+        public int InheritParentIndex { get; set; } = -1;
+        public float InheritWeight { get; set; }
+        public bool InheritRotation { get; set; }
+        public bool InheritTranslation { get; set; }
+        public bool HasFixedAxis { get; set; }
+        public Vector3 FixedAxis { get; set; }
+        public bool HasLocalAxes { get; set; }
+        public Vector3 LocalAxisX { get; set; } = Vector3.right;
+        public Vector3 LocalAxisZ { get; set; } = Vector3.forward;
+        public int ExternalParentKey { get; set; }
         public bool IsIkTarget { get; set; }
         public PmxIkData Ik { get; set; }
     }
