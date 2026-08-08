@@ -79,6 +79,21 @@ namespace NormalMapDraw.Core
         Task RecomposeAllAsync(CancellationToken cancellationToken);
     }
 
+    public interface IHeightLayerEditor
+    {
+        IReadOnlyList<HeightLayerRecord> GetLayers(int materialIndex);
+        HeightLayerRecord Add(int materialIndex, string name);
+        void Rename(int materialIndex, string layerId, string name);
+        void SetVisible(int materialIndex, string layerId, bool visible);
+        void SetOpacity(int materialIndex, string layerId, float opacity);
+        void SetHeightScale(int materialIndex, string layerId, float heightScale);
+        void SetInverted(int materialIndex, string layerId, bool inverted);
+        void Move(int materialIndex, string layerId, int destinationIndex);
+        Task<HeightLayerRecord> DuplicateAsync(int materialIndex, string layerId, CancellationToken cancellationToken);
+        Task MergeDownAsync(int materialIndex, string layerId, CancellationToken cancellationToken);
+        Task DeleteAsync(int materialIndex, string layerId, CancellationToken cancellationToken);
+    }
+
     public interface IProjectRepository
     {
         Task<PaintProjectV1> LoadAsync(Stream projectStream, CancellationToken cancellationToken);

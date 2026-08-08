@@ -42,6 +42,26 @@ namespace NormalMapDraw.Tests.Painting
             CollectionAssert.AreEqual(new[] { 4 }, released);
         }
 
+        [Test]
+        public async Task LayerEditorKeepsIndependentEightLayerLimits()
+        {
+            var project = new PaintProjectV1();
+            using var manager = new MaterialWorkspaceManager(project);
+            await manager.CreateAsync(1, 1024, 1024, CancellationToken.None);
+            await manager.CreateAsync(2, 2048, 2048, CancellationToken.None);
+            var editor = new HeightLayerEditor(manager);
+            for (int index = 1; index < ProjectSchema.MaxLayersPerMaterial; index++)
+            {
+                editor.Add(1, $"Layer {index + 1}");
+            }
+
+            Assert.Throws<System.InvalidOperationException>(() => editor.Add(1, "Too many"));
+            Assert.That(editor.GetLayers(2).Count, Is.EqualTo(1));
+            HeightLayerRecord secondMaterialLayer = editor.Add(2, "Detail");
+            editor.SetOpacity(2, secondMaterialLayer.layerId, 0.25f);
+            Assert.That(editor.GetLayers(2)[1].opacity, Is.EqualTo(0.25f));
+        }
+
         private sealed class RecordingResidency : IMaterialWorkspaceResidency
         {
             public List<string> Events { get; } = new();
