@@ -6,6 +6,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using NormalMapDraw.App;
 
 namespace NormalMapDraw.Editor.Build
 {
@@ -82,6 +83,8 @@ namespace NormalMapDraw.Editor.Build
             {
                 pipeline = ScriptableObject.CreateInstance<UniversalRenderPipelineAsset>();
                 AssetDatabase.CreateAsset(pipeline, PipelinePath);
+                pipeline.LoadBuiltinRendererData(RendererType.UniversalRenderer);
+                EditorUtility.SetDirty(pipeline);
             }
 
             GraphicsSettings.defaultRenderPipeline = pipeline;
@@ -91,7 +94,7 @@ namespace NormalMapDraw.Editor.Build
             {
                 var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
                 var root = new GameObject("NormalMapDraw");
-                root.AddComponent<GeneratedBootstrapMarker>();
+                root.AddComponent<AppBootstrap>();
                 EditorSceneManager.SaveScene(scene, ScenePath);
             }
 
@@ -100,9 +103,4 @@ namespace NormalMapDraw.Editor.Build
         }
     }
 
-    [DisallowMultipleComponent]
-    public sealed class GeneratedBootstrapMarker : MonoBehaviour
-    {
-    }
 }
-

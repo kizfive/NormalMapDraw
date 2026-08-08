@@ -3,6 +3,7 @@
   "rootNamespace": "NormalMapDraw.Editor",
   "references": [
     "NormalMapDraw.Core",
+    "NormalMapDraw.App",
     "Unity.RenderPipelines.Universal.Runtime"
   ],
   "includePlatforms": [
@@ -17,4 +18,3 @@
   "versionDefines": [],
   "noEngineReferences": false
 }
-
