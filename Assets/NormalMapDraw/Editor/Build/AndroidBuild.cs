@@ -1,0 +1,108 @@
+using System;
+using System.IO;
+using UnityEditor;
+using UnityEditor.Build.Reporting;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace NormalMapDraw.Editor.Build
+{
+    public static class AndroidBuild
+    {
+        private const string ScenePath = "Assets/NormalMapDraw/Generated/Main.unity";
+        private const string PipelinePath = "Assets/NormalMapDraw/Generated/NormalMapDrawURP.asset";
+        private const string OutputPath = "Builds/Android/NormalMapDraw.apk";
+
+        [MenuItem("NormalMapDraw/Build Android APK")]
+        public static void ConfigureAndBuild()
+        {
+            ConfigurePlayer();
+            EnsureGeneratedAssets();
+
+            Directory.CreateDirectory(Path.GetDirectoryName(OutputPath) ?? "Builds/Android");
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            {
+                scenes = new[] { ScenePath },
+                locationPathName = OutputPath,
+                target = BuildTarget.Android,
+                options = BuildOptions.CleanBuildCache,
+            });
+
+            if (report.summary.result != BuildResult.Succeeded)
+            {
+                throw new InvalidOperationException(
+                    $"Android build failed: {report.summary.result}, errors={report.summary.totalErrors}");
+            }
+
+            Debug.Log($"Built {OutputPath} ({report.summary.totalSize} bytes)");
+        }
+
+        [MenuItem("NormalMapDraw/Configure Project")]
+        public static void ConfigureProjectOnly()
+        {
+            ConfigurePlayer();
+            EnsureGeneratedAssets();
+            AssetDatabase.SaveAssets();
+        }
+
+        private static void ConfigurePlayer()
+        {
+            PlayerSettings.companyName = "NormalMapDraw Contributors";
+            PlayerSettings.productName = "NormalMapDraw";
+            PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.normalmapdraw.app");
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
+            PlayerSettings.allowedAutorotateToPortrait = false;
+            PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+            PlayerSettings.allowedAutorotateToLandscapeLeft = true;
+            PlayerSettings.allowedAutorotateToLandscapeRight = true;
+            PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
+            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+            PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel29;
+            PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevelAuto;
+            PlayerSettings.Android.forceInternetPermission = false;
+            PlayerSettings.stripEngineCode = true;
+            PlayerSettings.colorSpace = ColorSpace.Linear;
+            PlayerSettings.SetGraphicsAPIs(
+                BuildTarget.Android,
+                new[] { GraphicsDeviceType.Vulkan, GraphicsDeviceType.OpenGLES3 });
+        }
+
+        private static void EnsureGeneratedAssets()
+        {
+            const string generatedFolder = "Assets/NormalMapDraw/Generated";
+            if (!AssetDatabase.IsValidFolder(generatedFolder))
+            {
+                AssetDatabase.CreateFolder("Assets/NormalMapDraw", "Generated");
+            }
+
+            var pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(PipelinePath);
+            if (pipeline == null)
+            {
+                pipeline = ScriptableObject.CreateInstance<UniversalRenderPipelineAsset>();
+                AssetDatabase.CreateAsset(pipeline, PipelinePath);
+            }
+
+            GraphicsSettings.defaultRenderPipeline = pipeline;
+            QualitySettings.renderPipeline = pipeline;
+
+            if (!File.Exists(ScenePath))
+            {
+                var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                var root = new GameObject("NormalMapDraw");
+                root.AddComponent<GeneratedBootstrapMarker>();
+                EditorSceneManager.SaveScene(scene, ScenePath);
+            }
+
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+            AssetDatabase.SaveAssets();
+        }
+    }
+
+    [DisallowMultipleComponent]
+    public sealed class GeneratedBootstrapMarker : MonoBehaviour
+    {
+    }
+}
+
