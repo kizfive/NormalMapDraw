@@ -44,6 +44,12 @@ namespace NormalMapDraw.Pmx.Parsing
 
         public int MaxStringBytes { get; set; } = 1_048_576;
 
+        public long MaxTotalStringBytes { get; set; } = 64L * 1024L * 1024L;
+
+        public long MaxFileBytes { get; set; } = 1024L * 1024L * 1024L;
+
+        public int MaxWarnings { get; set; } = 1_000;
+
         public static PmxParseLimits Default { get; } = new PmxParseLimits();
 
         public void Validate()
@@ -72,6 +78,13 @@ namespace NormalMapDraw.Pmx.Parsing
             Check(nameof(MaxSoftBodyAnchors), MaxSoftBodyAnchors);
             Check(nameof(MaxSoftBodyPins), MaxSoftBodyPins);
             Check(nameof(MaxStringBytes), MaxStringBytes);
+            Check(nameof(MaxWarnings), MaxWarnings);
+            if (MaxTotalStringBytes <= 0) throw new ArgumentException("MaxTotalStringBytes must be positive.", nameof(MaxTotalStringBytes));
+            if (MaxFileBytes <= 0) throw new ArgumentException("MaxFileBytes must be positive.", nameof(MaxFileBytes));
+            if (MaxTotalStringBytes > MaxFileBytes)
+            {
+                throw new ArgumentException("MaxTotalStringBytes cannot exceed MaxFileBytes.", nameof(MaxTotalStringBytes));
+            }
         }
     }
 }

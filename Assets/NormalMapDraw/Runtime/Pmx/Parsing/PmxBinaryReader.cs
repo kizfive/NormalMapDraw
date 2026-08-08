@@ -18,6 +18,7 @@ namespace NormalMapDraw.Pmx.Parsing
         private readonly BinaryReader _reader;
         private readonly byte[] _skipBuffer = new byte[SkipBufferSize];
         private long _offset;
+        private long _textBytes;
 
         public PmxBinaryReader(Stream stream)
         {
@@ -29,6 +30,10 @@ namespace NormalMapDraw.Pmx.Parsing
         public Encoding TextEncoding { get; set; } = Encoding.UTF8;
 
         public int MaxTextBytes { get; set; } = 1_048_576;
+
+        public long MaxTotalTextBytes { get; set; } = 64L * 1024L * 1024L;
+
+        public long MaxTotalBytes { get; set; } = 1024L * 1024L * 1024L;
 
         public byte VertexIndexSize { get; set; } = 4;
 
@@ -46,6 +51,7 @@ namespace NormalMapDraw.Pmx.Parsing
 
         public byte ReadByte()
         {
+            EnsureCanRead(1);
             int value = _reader.ReadByte();
             if (value < 0)
             {
@@ -58,6 +64,7 @@ namespace NormalMapDraw.Pmx.Parsing
 
         public short ReadInt16()
         {
+            EnsureCanRead(2);
             short value = _reader.ReadInt16();
             _offset += 2;
             return value;
@@ -65,6 +72,7 @@ namespace NormalMapDraw.Pmx.Parsing
 
         public ushort ReadUInt16()
         {
+            EnsureCanRead(2);
             ushort value = _reader.ReadUInt16();
             _offset += 2;
             return value;
@@ -72,6 +80,7 @@ namespace NormalMapDraw.Pmx.Parsing
 
         public int ReadInt32()
         {
+            EnsureCanRead(4);
             int value = _reader.ReadInt32();
             _offset += 4;
             return value;
@@ -79,6 +88,7 @@ namespace NormalMapDraw.Pmx.Parsing
 
         public uint ReadUInt32()
         {
+            EnsureCanRead(4);
             uint value = _reader.ReadUInt32();
             _offset += 4;
             return value;
@@ -86,6 +96,7 @@ namespace NormalMapDraw.Pmx.Parsing
 
         public float ReadSingle()
         {
+            EnsureCanRead(4);
             float value = _reader.ReadSingle();
             _offset += 4;
             return value;
@@ -97,6 +108,8 @@ namespace NormalMapDraw.Pmx.Parsing
             {
                 throw Error($"Cannot read a negative byte count ({count}).");
             }
+
+            EnsureCanRead(count);
 
             byte[] data = _reader.ReadBytes(count);
             if (data.Length != count)
@@ -121,11 +134,17 @@ namespace NormalMapDraw.Pmx.Parsing
                 return string.Empty;
             }
 
+            if (_textBytes > MaxTotalTextBytes - length)
+            {
+                throw Error($"Total PMX text exceeds the {MaxTotalTextBytes}-byte limit.");
+            }
+
             if (TextEncoding.CodePage == 1200 && (length & 1) != 0)
             {
                 throw Error($"UTF-16 text field '{what}' has odd byte length {length}.");
             }
 
+            _textBytes += length;
             byte[] bytes = ReadBytes(length);
             return TextEncoding.GetString(bytes).TrimEnd('\0');
         }
@@ -191,6 +210,8 @@ namespace NormalMapDraw.Pmx.Parsing
                 throw Error($"Cannot skip negative byte count {count} for '{what}'.");
             }
 
+            EnsureCanRead(count);
+
             long remaining = count;
             while (remaining > 0)
             {
@@ -213,7 +234,15 @@ namespace NormalMapDraw.Pmx.Parsing
             while (true)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                int read = _reader.Read(_skipBuffer, 0, _skipBuffer.Length);
+                long capacity = MaxTotalBytes - _offset;
+                if (capacity <= 0)
+                {
+                    if (_reader.ReadByte() < 0) break;
+                    throw Error($"PMX stream exceeds the {MaxTotalBytes}-byte file limit.");
+                }
+
+                int chunk = (int)Math.Min(capacity, _skipBuffer.Length);
+                int read = _reader.Read(_skipBuffer, 0, chunk);
                 if (read <= 0)
                 {
                     break;
@@ -280,6 +309,14 @@ namespace NormalMapDraw.Pmx.Parsing
         private PmxParseException Error(string message)
         {
             return new PmxParseException(message, Section, Offset);
+        }
+
+        private void EnsureCanRead(long count)
+        {
+            if (count < 0 || _offset > MaxTotalBytes - count)
+            {
+                throw Error($"PMX stream exceeds the {MaxTotalBytes}-byte file limit.");
+            }
         }
     }
 }

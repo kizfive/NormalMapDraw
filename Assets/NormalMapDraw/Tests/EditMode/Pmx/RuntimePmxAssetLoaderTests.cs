@@ -41,6 +41,31 @@ namespace NormalMapDraw.Tests.Pmx
                 await new RuntimePmxAssetLoader().LoadAsync(request, CancellationToken.None));
         }
 
+        [Test]
+        public void RejectsStreamBeyondConfiguredFileBudget()
+        {
+            byte[] bytes = CreateMinimalPmx20();
+            var limits = new PmxParseLimits
+            {
+                MaxFileBytes = 32,
+                MaxTotalStringBytes = 16,
+                MaxStringBytes = 8,
+            };
+            var request = new PmxLoadRequest(
+                "test://model",
+                "model.pmx",
+                (_, _) => Task.FromResult<Stream>(new MemoryStream(bytes, false)));
+
+            Assert.ThrowsAsync<PmxParseException>(async () =>
+                await new RuntimePmxAssetLoader(limits).LoadAsync(request, CancellationToken.None));
+        }
+
+        [Test]
+        public void LimitsRejectNonPositiveWarningBudget()
+        {
+            Assert.Throws<System.ArgumentException>(() => new PmxParseLimits { MaxWarnings = 0 }.Validate());
+        }
+
         private static byte[] CreateMinimalPmx20()
         {
             using var output = new MemoryStream();
@@ -71,4 +96,3 @@ namespace NormalMapDraw.Tests.Pmx
         }
     }
 }
-

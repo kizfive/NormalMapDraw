@@ -58,6 +58,8 @@ namespace NormalMapDraw.Pmx.Parsing
             _limits.Validate();
             _reader = new PmxBinaryReader(stream);
             _reader.MaxTextBytes = _limits.MaxStringBytes;
+            _reader.MaxTotalTextBytes = _limits.MaxTotalStringBytes;
+            _reader.MaxTotalBytes = _limits.MaxFileBytes;
 
             try
             {
@@ -625,42 +627,53 @@ namespace NormalMapDraw.Pmx.Parsing
                 }
             }
 
-            ValidateParentCycles();
+            ValidateBoneDependencyCycles();
         }
 
-        private void ValidateParentCycles()
+        private void ValidateBoneDependencyCycles()
         {
             var state = new byte[_bones.Count];
-            var path = new List<int>();
+            var stack = new List<int>();
+            var nextDependency = new List<byte>();
             for (int start = 0; start < _bones.Count; start++)
             {
-                if (state[start] == 2)
+                if (state[start] != 0) continue;
+                stack.Clear();
+                nextDependency.Clear();
+                stack.Add(start);
+                nextDependency.Add(0);
+                state[start] = 1;
+                while (stack.Count > 0)
                 {
-                    continue;
-                }
-
-                path.Clear();
-                int current = start;
-                while (current >= 0)
-                {
-                    if (state[current] == 2)
+                    int top = stack.Count - 1;
+                    int boneIndex = stack[top];
+                    byte edge = nextDependency[top];
+                    if (edge >= 2)
                     {
-                        break;
+                        state[boneIndex] = 2;
+                        stack.RemoveAt(top);
+                        nextDependency.RemoveAt(top);
+                        continue;
                     }
 
-                    if (state[current] == 1)
+                    nextDependency[top]++;
+                    PmxBoneData bone = _bones[boneIndex];
+                    int dependency = edge == 0
+                        ? bone.ParentIndex
+                        : bone.InheritRotation || bone.InheritTranslation ? bone.InheritParentIndex : -1;
+                    if (dependency < 0) continue;
+                    if (state[dependency] == 1)
                     {
-                        throw Error($"Bone hierarchy contains a parent cycle involving bone {current} ('{_bones[current].Name}').");
+                        throw Error(
+                            $"Bone hierarchy contains a parent/inherit dependency cycle involving bone {dependency} ('{_bones[dependency].Name}').");
                     }
 
-                    state[current] = 1;
-                    path.Add(current);
-                    current = _bones[current].ParentIndex;
-                }
-
-                for (int i = 0; i < path.Count; i++)
-                {
-                    state[path[i]] = 2;
+                    if (state[dependency] == 0)
+                    {
+                        state[dependency] = 1;
+                        stack.Add(dependency);
+                        nextDependency.Add(0);
+                    }
                 }
             }
         }
