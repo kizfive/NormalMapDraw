@@ -36,6 +36,17 @@ namespace NormalMapDraw.Tests
             Assert.That(project.materialWorkspaces[1].canvasWidth, Is.EqualTo(4096));
             Assert.That(project.materialWorkspaces[1].canvasHeight, Is.EqualTo(2048));
         }
+
+        [Test]
+        public void ValidatorRejectsDuplicateMaterialWorkspaces()
+        {
+            var project = new PaintProjectV1();
+            project.materialWorkspaces.Add(new MaterialWorkspaceRecord { materialIndex = 3 });
+            project.materialWorkspaces.Add(new MaterialWorkspaceRecord { materialIndex = 3 });
+
+            var errors = ProjectSchemaValidator.Validate(project);
+
+            Assert.That(errors, Has.Some.Contains("Duplicate material workspace"));
+        }
     }
 }
-
