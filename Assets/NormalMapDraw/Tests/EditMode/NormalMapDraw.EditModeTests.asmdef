@@ -2,7 +2,8 @@
   "name": "NormalMapDraw.EditModeTests",
   "rootNamespace": "NormalMapDraw.Tests",
   "references": [
-    "NormalMapDraw.Core"
+    "NormalMapDraw.Core",
+    "NormalMapDraw.Pmx.Textures"
   ],
   "includePlatforms": [
     "Editor"
@@ -21,4 +22,3 @@
     "TestAssemblies"
   ]
 }
-

@@ -1,0 +1,16 @@
+{
+  "name": "NormalMapDraw.Pmx.Textures",
+  "rootNamespace": "NormalMapDraw",
+  "references": [
+    "NormalMapDraw.Core"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
