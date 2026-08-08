@@ -36,8 +36,11 @@ namespace NormalMapDraw.Core
         public string materialName = string.Empty;
         public string materialNameEnglish = string.Empty;
         public string uvSignature = string.Empty;
+        public int surfaceIndexStart;
+        public int surfaceIndexCount;
         public int canvasWidth = 2048;
         public int canvasHeight = 2048;
+        public int heightStorageBits = 16;
         public string baseNormalEntry = string.Empty;
         public NormalConvention baseNormalConvention = NormalConvention.OpenGlPositiveY;
         public List<HeightLayerRecord> layers = new();
@@ -119,4 +122,3 @@ namespace NormalMapDraw.Core
         public float rotationW = 1f;
     }
 }
-

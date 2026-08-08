@@ -24,6 +24,15 @@ namespace NormalMapDraw.Core
                 errors.Add("Project ID is missing.");
             }
 
+            if (project.materialWorkspaces == null)
+            {
+                errors.Add("Material workspace list is missing.");
+                return errors;
+            }
+            if (project.materialVisibility == null) errors.Add("Material visibility list is missing.");
+            if (project.bonePose == null) errors.Add("Bone pose list is missing.");
+            if (project.globalPreview == null) errors.Add("Global preview settings are missing.");
+
             var materialIndices = new HashSet<int>();
             var workspaceIds = new HashSet<string>(StringComparer.Ordinal);
             for (var index = 0; index < project.materialWorkspaces.Count; index++)
@@ -48,6 +57,22 @@ namespace NormalMapDraw.Core
 
                 ValidateDimension(workspace.canvasWidth, $"{prefix}.canvasWidth", errors);
                 ValidateDimension(workspace.canvasHeight, $"{prefix}.canvasHeight", errors);
+                if (workspace.heightStorageBits != 8 && workspace.heightStorageBits != 16)
+                {
+                    errors.Add($"{prefix}.heightStorageBits must be 8 or 16.");
+                }
+                if (workspace.surfaceIndexStart < 0 || workspace.surfaceIndexCount < 0)
+                {
+                    errors.Add($"{prefix} surface range cannot be negative.");
+                }
+                if (workspace.brush == null) errors.Add($"{prefix}.brush is missing.");
+                if (workspace.preview == null) errors.Add($"{prefix}.preview is missing.");
+
+                if (workspace.layers == null)
+                {
+                    errors.Add($"{prefix}.layers is missing.");
+                    continue;
+                }
 
                 if (workspace.layers.Count > ProjectSchema.MaxLayersPerMaterial)
                 {
@@ -70,9 +95,13 @@ namespace NormalMapDraw.Core
                         errors.Add($"{prefix}.layers[{layerIndex}] has a missing or duplicate layer ID.");
                     }
 
-                    if (layer.opacity < 0f || layer.opacity > 1f)
+                    if (!IsFinite(layer.opacity) || layer.opacity < 0f || layer.opacity > 1f)
                     {
                         errors.Add($"{prefix}.layers[{layerIndex}].opacity must be between 0 and 1.");
+                    }
+                    if (!IsFinite(layer.heightScale))
+                    {
+                        errors.Add($"{prefix}.layers[{layerIndex}].heightScale must be finite.");
                     }
                 }
             }
@@ -101,6 +130,8 @@ namespace NormalMapDraw.Core
                 errors.Add($"{field} must be between 1 and {ProjectSchema.MaxCanvasDimension}.");
             }
         }
+
+        private static bool IsFinite(float value)
+            => !float.IsNaN(value) && !float.IsInfinity(value);
     }
 }
-

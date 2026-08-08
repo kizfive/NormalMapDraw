@@ -48,5 +48,29 @@ namespace NormalMapDraw.Tests
 
             Assert.That(errors, Has.Some.Contains("Duplicate material workspace"));
         }
+
+        [Test]
+        public void CompatibilityValidatorRejectsChangedPmxOrUvTopology()
+        {
+            var project = new PaintProjectV1 { sourcePmxSha256 = "old" };
+            project.materialWorkspaces.Add(new MaterialWorkspaceRecord
+            {
+                materialIndex = 2,
+                uvSignature = "old-uv",
+            });
+            var asset = new PmxAsset
+            {
+                SourceSha256 = "new",
+                MeshSections = new[]
+                {
+                    new PmxMeshSection { MaterialIndex = 2, UvSignature = "new-uv" },
+                },
+            };
+
+            var errors = ProjectCompatibilityValidator.Validate(project, asset);
+
+            Assert.That(errors, Has.Some.Contains("SHA-256"));
+            Assert.That(errors, Has.Some.Contains("UV topology changed"));
+        }
     }
 }

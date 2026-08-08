@@ -7,6 +7,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using NormalMapDraw.App;
+using NormalMapDraw.Composition;
 using NormalMapDraw.Painting.Input;
 using NormalMapDraw.UI;
 using UnityEngine.UIElements;
@@ -118,6 +119,8 @@ namespace NormalMapDraw.Editor.Build
                 ?? throw new FileNotFoundException($"UI shell not found at {ShellUxmlPath}.");
             if (root.GetComponent<NormalMapDrawShellController>() == null) root.AddComponent<NormalMapDrawShellController>();
             if (root.GetComponent<ShellProjectPresenter>() == null) root.AddComponent<ShellProjectPresenter>();
+            if (root.GetComponent<NormalMapDrawApplicationController>() == null)
+                root.AddComponent<NormalMapDrawApplicationController>();
             EditorSceneManager.SaveScene(scene, ScenePath);
 
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };

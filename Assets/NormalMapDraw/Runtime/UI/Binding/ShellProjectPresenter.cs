@@ -37,6 +37,7 @@ namespace NormalMapDraw.UI
         {
             _asset = asset ?? throw new ArgumentNullException(nameof(asset));
             _project = project ?? throw new ArgumentNullException(nameof(project));
+            ProjectCompatibilityValidator.ThrowIfIncompatible(project, asset);
             _workspaces = workspaces ?? throw new ArgumentNullException(nameof(workspaces));
             _layers = layers ?? throw new ArgumentNullException(nameof(layers));
             BindStaticActions();
@@ -171,7 +172,12 @@ namespace NormalMapDraw.UI
             {
                 if (!HasWorkspace(materialIndex))
                 {
-                    await _workspaces.CreateAsync(materialIndex, 2048, 2048, _lifetime.Token);
+                    MaterialWorkspaceRecord created = await _workspaces.CreateAsync(
+                        materialIndex,
+                        2048,
+                        2048,
+                        _lifetime.Token);
+                    PopulateWorkspaceIdentity(created, materialIndex);
                 }
                 else
                 {
@@ -208,6 +214,29 @@ namespace NormalMapDraw.UI
         {
             try { _workspaces.GetRecord(materialIndex); return true; }
             catch (KeyNotFoundException) { return false; }
+        }
+
+        private void PopulateWorkspaceIdentity(MaterialWorkspaceRecord workspace, int materialIndex)
+        {
+            for (int index = 0; index < _asset.Materials.Count; index++)
+            {
+                PmxMaterialData material = _asset.Materials[index];
+                if (material.Index != materialIndex) continue;
+                workspace.materialName = material.Name ?? string.Empty;
+                workspace.materialNameEnglish = material.NameEnglish ?? string.Empty;
+                workspace.surfaceIndexStart = material.SurfaceIndexStart;
+                workspace.surfaceIndexCount = material.SurfaceIndexCount;
+                break;
+            }
+            for (int index = 0; index < _asset.MeshSections.Count; index++)
+            {
+                PmxMeshSection section = _asset.MeshSections[index];
+                if (section.MaterialIndex == materialIndex)
+                {
+                    workspace.uvSignature = section.UvSignature ?? string.Empty;
+                    break;
+                }
+            }
         }
 
         private string Localize(string chinese, string english)

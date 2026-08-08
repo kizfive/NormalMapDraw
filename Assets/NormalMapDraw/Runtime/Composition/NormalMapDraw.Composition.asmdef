@@ -1,0 +1,22 @@
+{
+  "name": "NormalMapDraw.Composition",
+  "rootNamespace": "NormalMapDraw",
+  "references": [
+    "NormalMapDraw.App",
+    "NormalMapDraw.Core",
+    "NormalMapDraw.Painting",
+    "NormalMapDraw.Platform.Android",
+    "NormalMapDraw.Pmx.Parsing",
+    "NormalMapDraw.Projects",
+    "NormalMapDraw.UI"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

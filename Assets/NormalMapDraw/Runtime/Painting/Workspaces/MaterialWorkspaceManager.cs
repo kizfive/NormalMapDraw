@@ -35,6 +35,7 @@ namespace NormalMapDraw.Painting
         private readonly PaintProjectV1 _project;
         private readonly IMaterialWorkspaceResidency _residency;
         private readonly SemaphoreSlim _switchGate = new(1, 1);
+        private readonly object _recordsSync = new();
         private bool _disposed;
 
         public MaterialWorkspaceManager(PaintProjectV1 project, IMaterialWorkspaceResidency residency = null)
@@ -71,25 +72,29 @@ namespace NormalMapDraw.Painting
 
             ValidateDimension(width, nameof(width));
             ValidateDimension(height, nameof(height));
-            MaterialWorkspaceRecord existing = _project.materialWorkspaces
-                .FirstOrDefault(item => item != null && item.materialIndex == materialIndex);
-            if (existing != null)
+            MaterialWorkspaceRecord created;
+            lock (_recordsSync)
             {
-                return existing;
-            }
-
-            var created = new MaterialWorkspaceRecord
-            {
-                materialIndex = materialIndex,
-                canvasWidth = width,
-                canvasHeight = height,
-                layers = new List<HeightLayerRecord>
+                MaterialWorkspaceRecord existing = _project.materialWorkspaces
+                    .FirstOrDefault(item => item != null && item.materialIndex == materialIndex);
+                if (existing != null)
                 {
-                    new() { name = "Layer 1" },
-                },
-            };
-            _project.materialWorkspaces.Add(created);
-            _project.modifiedUtcTicks = DateTime.UtcNow.Ticks;
+                    return existing;
+                }
+
+                created = new MaterialWorkspaceRecord
+                {
+                    materialIndex = materialIndex,
+                    canvasWidth = width,
+                    canvasHeight = height,
+                    layers = new List<HeightLayerRecord>
+                    {
+                        new() { name = "Layer 1" },
+                    },
+                };
+                _project.materialWorkspaces.Add(created);
+                _project.modifiedUtcTicks = DateTime.UtcNow.Ticks;
+            }
             await SwitchAsync(materialIndex, cancellationToken);
             return created;
         }
