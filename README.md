@@ -24,6 +24,10 @@ Pipeline, Android API 29+, and arm64-v8a.
 3. Run EditMode and PlayMode tests from Test Runner.
 4. Build the `NormalMapDraw` Android profile using IL2CPP and ARM64.
 
+Before taking over development, read [`docs/HANDOFF.md`](docs/HANDOFF.md). It
+records the implemented boundaries, unverified areas, first-editor-open steps,
+CI secrets, and the recommended order for completing the MVP.
+
 No Unity Editor is installed in the current bootstrap environment, so the CI
 workflow is the authoritative clean-room build and test path.
 
@@ -33,4 +37,3 @@ Project code is MIT licensed. Ucupaint and Blender `mmd_tools` are behavioral
 references only; their GPL source, shaders, node groups, and assets must not be
 copied into this repository. Every vendored dependency must be recorded in
 `THIRD_PARTY_NOTICES.md` and use a compatible permissive license.
-
